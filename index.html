@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Armia's portfolio</title>
+<meta name="description" content="Games, tools and odd little worlds by Armia. Most of them open right in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Armia's portfolio">
+<meta property="og:description" content="Games, tools and odd little worlds. Most of them open right in your browser.">
+<meta property="og:url" content="https://crepzieee.github.io/">
+<meta property="og:image" content="https://crepzieee.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0683c'/%3E%3Ccircle cx='16' cy='17' r='8' fill='%23ffe3a8'/%3E%3Cpath d='M0 18h32v7a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z' fill='%230d4a5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Figtree:wght@400;500;700&family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@500&family=Newsreader:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+    <a href="https://github.com/crepzieee">GitHub</a>
+  </nav>
+  <div class="intro">
+    <h1>Armia</h1>
+    <p>I make games, tools and odd little worlds. Most of them open right in your browser.</p>
+  </div>
+
+  <svg class="light" viewBox="0 0 200 330" aria-hidden="true">
+    <path class="rock" d="M0 330 14 300 40 286 58 262 92 254 128 258 150 278 182 290 200 330z"/>
+    <path class="rock2" d="M58 262 92 254 100 290 70 330H14l26-44z"/>
+    <path class="wall" d="M78 258 86 104h32l8 154z"/>
+    <path class="stripe" d="M84.200 140h36l1.600 32H82.500zM80.800 205h41.800l1.700 32H79.200z"/>
+    <path class="dim" d="M106 104h12l8 154h-14z"/>
+    <path class="iron" d="M76 98h52v7H76zM86 66h3v32h-3zM115 66h3v32h-3zM82 62h40v5H82zM84 62q18-30 36 0zM100.500 36h3v14h-3z"/>
+    <rect class="lamp" x="90" y="67" width="24" height="31"/>
+  </svg>
+
+  <svg class="ship" viewBox="0 0 420 330" aria-hidden="true">
+    <path class="shade" d="M70 304q40-8 150-8t136 6q22 6-8 10 26 6-22 11-40 5-108 4-90 2-128-5-34-5-4-10-30-3-16-8z"/>
+    <g class="rig">
+      <path d="M120 262V40M212 262V14M300 262V62M352 250 410 206M120 44 212 18 300 66 404 210M120 40 52 226"/>
+    </g>
+    <path class="sail" d="M84 74q36 10 72 0 12 32 0 56-36 10-72 0 12-28 0-56zM74 138q46 12 92 0 14 38 0 72-46 12-92 0 14-36 0-72z"/>
+    <path class="sail" d="M178 44q34 10 68 0 12 30 0 54-34 10-68 0 12-26 0-54zM166 106q46 12 92 0 14 36 0 58-46 12-92 0 14-28 0-58zM160 172q52 12 104 0 14 30 0 56-52 12-104 0 14-28 0-56z"/>
+    <path class="sail" d="M268 90q32 9 64 0 11 28 0 50-32 9-64 0 11-24 0-50zM260 148q40 11 80 0 13 34 0 64-40 11-80 0 13-32 0-64z"/>
+    <path class="sail" d="M344 126 398 208 346 226z"/>
+    <path class="flag" d="M212 14q14-8 26 0t24-2v16q-12 8-24 2t-26 0z"/>
+    <path class="hull" d="M30 214h52l10 28h232l44-16q-8 58-44 82H92Q48 300 30 214z"/>
+    <path class="gold" d="M37 240h50l10 12h220l42-12-3 9-36 14H92l-8-12H40z"/>
+    <path class="port" d="M112 274h12v10h-12zM146 274h12v10h-12zM180 274h12v10h-12zM214 274h12v10h-12zM248 274h12v10h-12zM282 274h12v10h-12z"/>
+    <path class="glow" d="M40 222h9v11h-9zM55 222h9v11h-9zM70 222h9v11h-9z"/>
+  </svg>
+
+  <label class="clock" for="hour">
+    <span id="when">Sunset</span>
+    <input id="hour" type="range" min="0" max="100" value="46" aria-label="Time of day" aria-valuetext="Sunset">
+  </label>
+</header>
+
+<main id="projects">
+
+<section class="tide" id="low-tide">
+  <div class="wide split">
+    <div>
+      <h2>Low Tide</h2>
+      <p class="what">A first-person, open-world pirate game</p>
+      <p>Sail between 35 islands, rob ships, break into a navy fort, and try to get home with treasure that something else wants back. There are dinosaurs, a wizard with a crooked tower, and stretches of sea you should stay out of.</p>
+      <p class="go"><a class="btn" href="https://claude.ai/artifact/8VTv3NaFXX3YD4Ko3rrYVn">Play Low Tide</a> <a href="https://github.com/crepzieee/low-tide">See the code</a></p>
+      <p class="note">Best with a keyboard and mouse. The Windows version adds online co-op for up to four.</p>
+    </div>
+    <img class="lead" src="img/lt-galleon.jpg" width="960" height="600" alt="A blue and gold galleon under full sail on a rolling blue sea">
+  </div>
+  <div class="reel" id="reel" tabindex="0" role="region" aria-label="Low Tide screenshots"></div>
+  <div class="wide reelnav">
+    <button type="button" id="back" aria-label="Previous screenshots">←</button>
+    <button type="button" id="next" aria-label="More screenshots">→</button>
+    <span>Custom ocean, sky and sail shaders on three.js. Islands and ships generated by Python scripts in Blender.</span>
+  </div>
+</section>
+
+<section class="night" id="night-shift">
+  <img class="room" src="img/ns-room.jpg" width="1440" height="900" loading="lazy" alt="The keeper's round watch room at night, with a desk, telescope, radio, stove and a cat asleep on the rug">
+  <div class="wide split">
+    <div>
+      <h2>Night Shift</h2>
+      <p class="what">A lighthouse at the edge of the internet</p>
+      <p>The keeper is gone and the lamp still works. Scroll in over a foggy night sea to the watch room, where the telescope, the radio, the logbook and the old computer all do something. Then take a boat out: 12 to choose from, five rare monsters, and a mystery told in eleven chapters.</p>
+      <p>There are no image or audio files in it. Every texture and sound is made in code.</p>
+      <p class="go"><a class="btn" href="https://crepzieee.github.io/night-shift/">Play Night Shift</a> <a href="https://github.com/crepzieee/night-shift">See the code</a></p>
+    </div>
+    <div class="trio">
+      <img src="img/ns-kraken.jpg" width="554" height="713" loading="lazy" alt="Kraken tentacles rising around a small raft">
+      <img src="img/ns-phantom-ship.jpg" width="554" height="713" loading="lazy" alt="A glowing green phantom ship at night">
+      <img src="img/ns-lantern-queen.jpg" width="554" height="713" loading="lazy" alt="An anglerfish with a glowing lure in deep water">
+    </div>
+  </div>
+</section>
+
+<section class="cyrus" id="cyrus">
+  <div class="wide split flip">
+    <div>
+      <h2>Cyrus</h2>
+      <p class="what">A private AI that lives on my own laptop</p>
+      <p>Clap twice and it wakes up. It answers from your documents, shows the passage behind each fact, and underlines anything it can't back up. The brain is not just decoration: the bright white cells are the passages it really found.</p>
+      <p>It also has a holographic workshop. Say what to build, pull it apart, measure it and export it for 3D printing.</p>
+      <p class="go"><a class="btn" href="https://github.com/crepzieee/cyrus">See Cyrus on GitHub</a></p>
+      <p class="note">Runs two existing open models, Qwen and EmbeddingGemma, with no account or cost per message. Pictures show the version in progress.</p>
+    </div>
+    <img class="brain" src="img/cyrus-brain.jpg" width="727" height="470" loading="lazy" alt="Cyrus speaking: a glowing blue brain made of thousands of points, ringed with arcs of light">
+  </div>
+  <div class="wide pair">
+    <img src="img/cyrus-home.jpg" width="1264" height="780" loading="lazy" alt="Cyrus's home screen with its floating cluster of blue light between two sound waves">
+    <img src="img/cyrus-city.jpg" width="1280" height="800" loading="lazy" alt="The workshop with holograms of the Burj Khalifa, Empire State Building and other towers">
+  </div>
+</section>
+
+<section class="flies" id="fireflies">
+  <canvas id="swarm" aria-hidden="true"></canvas>
+  <div class="wide split">
+    <div>
+      <h2>Fireflies</h2>
+      <p class="what">Say one messy sentence and five fireflies sort it out</p>
+      <p>“Dentist on Tuesday, email Sam about the slides, buy new headphones.” They pull each piece out of the sentence and carry it to the right jar, with dates, countdowns and a draft email. A spider called Silk tidies up after them.</p>
+      <p class="go"><a class="btn" href="https://crepzieee.github.io/fireflies/">Try Fireflies</a> <a href="https://github.com/crepzieee/fireflies">See the code</a></p>
+      <p class="note">One HTML file with no AI and no server. Talking to it needs Chrome or Edge.</p>
+    </div>
+    <img class="lead" src="img/fireflies.jpg" width="1440" height="900" loading="lazy" alt="Fireflies pulling pieces out of a sentence and sorting them into jars">
+  </div>
+</section>
+
+<section class="tape" id="tape">
+  <div class="wide split flip">
+    <div>
+      <h2>Tape</h2>
+      <p class="what">Read the tape. Trade the move.</p>
+      <p>A research agent for day traders. It ranks coins and stocks by how tradeable they are right now and draws a plan on the chart: long, short or wait, with an entry, a stop and targets. The practice desk lets you trade fake money on live or replayed charts, then grades you on whether you followed the rules.</p>
+      <p class="go"><a class="btn" href="https://crepzieee.github.io/tape/">Open Tape</a> <a href="https://github.com/crepzieee/tape">See the code</a></p>
+      <p class="note">Research, not financial advice. It can't place a real trade.</p>
+    </div>
+    <img class="lead" src="img/tape.jpg" width="1195" height="905" loading="lazy" alt="Tape's home screen with a Bitcoin chart and the trade plan drawn on it">
+  </div>
+</section>
+
+<div class="two">
+  <section class="shoal" id="shoal">
+    <img src="img/shoal.jpg" width="1100" height="1000" loading="lazy" alt="Shoal grading a code repository, with fish swimming behind the page">
+    <h2>Shoal</h2>
+    <p class="what">Is your repo easy for AI to work in?</p>
+    <p>Paste a public GitHub repo and get a grade, the fixes that matter most, and a starter AGENTS.md. The healthier the repo, the more fish swim behind the page.</p>
+    <p class="go"><a class="btn" href="https://crepzieee.github.io/light-house/">Grade a repo</a> <a href="https://github.com/crepzieee/light-house">See the code</a></p>
+  </section>
+  <section class="pit" id="paper-pit">
+    <img src="img/pit.jpg" width="1440" height="900" loading="lazy" alt="The Paper Pit trading floor with five glowing traders around a price chart">
+    <h2>Paper Pit</h2>
+    <p class="what">Trade against history's worst mistakes</p>
+    <p>Five little traders each copy a famous blunder, and their crashes really move the price. You get $100,000 of paper money. After the closing bell it shows you which mistake you made.</p>
+    <p class="go"><a class="btn" href="https://crepzieee.github.io/paper-pit/">Ring the bell</a> <a href="https://github.com/crepzieee/paper-pit">See the code</a></p>
+  </section>
+</div>
+</main>
+
+<footer id="about">
+  <div class="wide split">
+    <h2>I design it, direct it and keep pushing until it feels right.</h2>
+    <div>
+      <p>I come up with the ideas and direct how each project looks, plays and behaves. I build with Claude, Anthropic's AI, which writes the code.</p>
+      <p>I like things you can poke at: a radio that tunes, a sea that rolls, a brain that lights up for a reason.</p>
+      <p class="go"><a class="btn" href="https://github.com/crepzieee">Find me on GitHub</a> <a href="#top">Back to the sea</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="page.js"></script>
+</body>
+</html>
