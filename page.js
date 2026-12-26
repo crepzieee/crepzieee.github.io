@@ -1,6 +1,35 @@
 {
 const $ = id => document.getElementById(id);
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* The page moves whatever the system animation setting says, because Armia's own laptop has it
+   switched off. The Pause button stops everything, and the choice is remembered. */
+const root = document.documentElement, stop = $('pause'), wakers = [];
+let paused = false;
+try { paused = localStorage.getItem('paused') === '1'; } catch {}
+const showPause = () => { root.classList.toggle('paused', paused); stop.textContent = paused ? 'Play' : 'Pause'; stop.setAttribute('aria-label', paused ? 'Play the animations' : 'Pause the animations'); };
+showPause();
+stop.onclick = () => { paused = !paused; try { localStorage.setItem('paused', paused ? '1' : '0'); } catch {} showPause(); wakers.forEach(f => f()); };
+
+/* Runs step(ctx, w, h, t, dt) on a canvas while it is on screen and the page isn't paused. */
+const scene = (canvas, box, step) => {
+  const ctx = canvas.getContext('2d'); let w = 0, h = 0, seen = false, id = 0, last = 0, t = 20;
+  const go = now => {
+    id = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+    ctx.clearRect(0, 0, w, h); step(ctx, w, h, t, dt);
+    if (seen && !paused) id = requestAnimationFrame(go);
+  };
+  const run = () => { if (!id && seen) id = requestAnimationFrame(go); };
+  const size = new ResizeObserver(() => {
+    const d = Math.min(devicePixelRatio || 1, 1.5); w = box.clientWidth; h = box.clientHeight;
+    canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); run();
+  });
+  size.observe(box);
+  const eye = new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }); eye.observe(box);
+  wakers.push(run);
+};
+const rand = (a, b) => a + Math.random() * (b - a);
+const ease = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+
 
 /* ---------- Low Tide screenshots ---------- */
 const shots = [
@@ -19,18 +48,26 @@ const shots = [
 const reel = $('reel');
 reel.innerHTML = shots.map(([f, t]) =>
   `<figure><img src="img/lt-${f}.jpg" width="960" height="600" loading="lazy" alt=""><figcaption>${t}</figcaption></figure>`).join('');
-const slide = n => reel.scrollBy({left: n * (reel.firstElementChild.offsetWidth + 14), behavior: still.matches ? 'auto' : 'smooth'});
+const slide = n => reel.scrollBy({left: n * (reel.firstElementChild.offsetWidth + 14), behavior: paused ? 'auto' : 'smooth'});
 $('back').onclick = () => slide(-1);
 $('next').onclick = () => slide(1);
 reel.onkeydown = e => {
   const n = {ArrowLeft: -1, ArrowRight: 1}[e.key];
   if (n) { e.preventDefault(); slide(n); }
 };
+/* it moves along by itself until someone takes over */
+let hands = false;
+for (const e of ['pointerdown', 'wheel', 'keydown', 'focusin']) for (const el of [reel, $('back').parentElement]) el.addEventListener(e, () => { hands = true; }, {passive: true});
+setInterval(() => {
+  const r = reel.getBoundingClientRect();
+  if (hands || paused || document.hidden || r.top > innerHeight || r.bottom < 0) return;
+  if (reel.scrollLeft + reel.clientWidth > reel.scrollWidth - 20) reel.scrollTo({left: 0, behavior: 'smooth'}); else slide(1);
+}, 3800);
 
 /* ---------- The sea ---------- */
 const frag = `
 precision highp float;
-uniform vec2 size; uniform float time, hour, turn;
+uniform vec2 size, lamp; uniform float time, hour, turn; uniform vec3 rip[6];
 const float H = .37;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){
@@ -91,6 +128,12 @@ void main(){
       n += dir*cos(ph)*a*smoothstep(90., 12., z*f);
       a *= .74; f *= 1.62;
     }
+    for(int i=0;i<6;i++){                                   // rings from the pointer and cannonballs
+      float age = rip[i].z; if(age < 0. || age > 3.) continue;
+      float zc = .11/(H - rip[i].y + .006);
+      vec2 to = w - vec2((rip[i].x - .5)*wide*zc*6.5, zc*6.5); float far = length(to) + .001, off = far - age*1.5;
+      n += to/far*sin(off*11.)*exp(-off*off*5.)*exp(-age*1.3)*2.6;
+    }
     n *= .34;
     float look = clamp(H + d*.9 + n.y*.16 + .02, H, 1.);
     vec3 refl = sky(vec2(p.x + n.x*.04, look), wide);
@@ -106,20 +149,24 @@ void main(){
     c += dark*gm*smoothstep(.12, .5, n.y + n.x*.4)*vec3(.75,.83,1.)*.9;
     c = mix(c, refl, exp(-d*46.)*.7);
   }
-  if(dark > 0.){
-    vec2 L = LAMP; vec2 v = (p - L)*vec2(wide, 1.); float r = length(v);
-    float ang = atan(v.y, v.x);
-    float aim = 3.02 + .30*sin(turn);
-    float da = abs(atan(sin(ang - aim), cos(ang - aim)));
-    c += dark*vec3(1.,.86,.55)*(smoothstep(.10, 0., da)*.42*exp(-r*.8)*step(H, p.y) + .55*exp(-r*22.));
+  float on = smoothstep(.36, .72, hour);
+  if(on > 0.){                                              // the lamp turns: left, towards you, right, away
+    vec2 v = (p - lamp)*vec2(wide, 1.); float r = length(v), side = cos(turn), front = max(0., sin(turn));
+    float reach = abs(side), way = v.x*sign(side);
+    float beam = way > 0. ? exp(-pow((v.y + way*.05)/(.010 + way*.115), 2.)) : 0.;
+    float sea = step(H, p.y)*.85 + .15;
+    c += on*vec3(1.,.85,.52)*(beam*sea*.62*exp(-r*(.35 + .5/(reach + .15)))*smoothstep(0., .35, reach)
+         + (.45 + 1.1*pow(front, 6.))*exp(-r*(20. - 13.*pow(front, 6.))));
+    if(p.y < H) c += on*vec3(1.,.8,.45)*exp(-pow((p.x - lamp.x)*wide/(.03 + (H - p.y)*.25), 2.))*(.10 + .30*front)*smoothstep(0., .03, H - p.y);
   }
   c += (hash(gl_FragCoord.xy) - .5)/255.;
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const sea = $('sea'), hero = $('top'), dial = $('hour'), when = $('when');
+const sea = $('sea'), hero = $('top'), dial = $('hour'), when = $('when'), ship = $('ship');
 const gl = sea.getContext('webgl', {antialias: false, powerPreference: 'low-power'});
-let hour = dial.value / 100, want = hour, wake = 0, draw = () => {};
+/* it opens in daylight and the sun goes down as the ship sails in */
+let hour = paused ? .46 : .06, sail = paused ? 1 : 0, touched = paused, clock = 8, draw = () => {};
 
 /* the drawn ship and lighthouse take their colours from the hour */
 const tones = {
@@ -137,24 +184,26 @@ const paint = () => {
 };
 const name = () => {
   const v = +dial.value;
-  dial.ariaValueText = when.textContent = v < 18 ? 'Midday' : v < 36 ? 'Afternoon' : v < 53 ? 'Sunset' : v < 70 ? 'Nightfall' : 'Night';
+  when.textContent = v < 18 ? 'Midday' : v < 36 ? 'Afternoon' : v < 53 ? 'Sunset' : v < 70 ? 'Nightfall' : 'Night';
+  dial.setAttribute('aria-valuetext', when.textContent);
 };
-paint(); name();
+dial.value = hour * 100; paint(); name();
+
+const rings = Array.from({length: 6}, () => [0, 0, 9]); let ringAt = 0;
+const ring = (x, y) => { rings[ringAt] = [x, y, 0]; ringAt = (ringAt + 1) % 6; };   // 0 to 1, from the bottom left
 
 if (gl) {
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, make(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'));
-  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, 'uniform vec2 lamp;\n#define LAMP lamp\n'.replace(/^/, 'precision highp float;\n') + frag.replace('precision highp float;', '')));
+  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, frag));
   gl.linkProgram(prog);
   if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a');
-    gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
-    const u = n => gl.getUniformLocation(prog, n);
-    const U = {size: u('size'), time: u('time'), hour: u('hour'), turn: u('turn'), lamp: u('lamp')};
+    const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const U = {}; for (const n of ['size', 'time', 'hour', 'turn', 'lamp', 'rip']) U[n] = gl.getUniformLocation(prog, n);
     const lampEl = document.querySelector('.lamp');
     let scale = Math.min(devicePixelRatio || 1, 1.25), slow = 0;
     const fit = () => {
@@ -164,66 +213,221 @@ if (gl) {
       gl.uniform2f(U.size, sea.width, sea.height);
       gl.uniform2f(U.lamp, (l.left + l.width / 2 - box.left) / box.width, 1 - (l.top + l.height / 2 - box.top) / box.height);
     };
-    draw = t => {
-      gl.uniform1f(U.time, t); gl.uniform1f(U.turn, t * .35); gl.uniform1f(U.hour, hour);
+    draw = (t, dt) => {
+      /* step the resolution down on slower graphics chips */
+      if (dt >= .034) slow++; else if (slow) slow--;
+      if (slow > 40 && scale > .5) { scale *= .75; slow = 0; fit(); }
+      gl.uniform1f(U.time, t * 1.5); gl.uniform1f(U.turn, t * .75); gl.uniform1f(U.hour, hour);
+      gl.uniform3fv(U.rip, rings.flat());
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    let last = 0;
-    const tick = now => {
-      wake = 0;
-      const dt = now - last; last = now;
-      if (hour !== want) { hour += (want - hour) * .14; if (Math.abs(want - hour) < .002) hour = want; paint(); }
-      draw(now / 1000);
-      /* step the resolution down on slower graphics chips */
-      if (dt > 30 && dt < 400) slow++; else if (slow) slow--;
-      if (slow > 40 && scale > .5) { scale *= .75; slow = 0; fit(); }
-      if (seen && !still.matches) wake = requestAnimationFrame(tick);
-    };
-    let seen = true;
-    const run = () => {
-      if (still.matches) { hour = want; paint(); draw(8); }
-      else if (!wake && seen) wake = requestAnimationFrame(tick);
-    };
-    const eye = new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); });
-    eye.observe(hero);
-    const sizer = new ResizeObserver(() => { fit(); draw(8); run(); });
-    sizer.observe(hero);
-    still.addEventListener('change', run);
-    dial.oninput = () => { want = dial.value / 100; name(); run(); };
+    const sizer = new ResizeObserver(fit); sizer.observe(hero); fit();
   }
 }
-if (!dial.oninput) dial.oninput = () => { hour = dial.value / 100; name(); paint(); };
+
+/* ---------- Everything drawn over the sea: gulls, smoke, splashes, and whatever comes up at night ---------- */
+const LINE = .63;   // the horizon, as a share of the height
+const gulls = Array.from({length: 6}, (_, i) => ({x: rand(0, 1), y: rand(.10, .46), s: rand(.6, 1.25), p: i * 2.1}));
+let puffs = [], drops = [], balls = [], star = null, nextStar = 0, up = 0, scared = 0;
+
+const tentacle = (c, x, base, tall, lean, t, k) => {
+  const N = 26, pts = []; let a = -Math.PI / 2 + lean * .15, px = x, py = base + tall * (1 - up) * 1.15;
+  for (let i = 0; i <= N; i++) {
+    const f = i / N; pts.push([px, py, a, (1 - f * .9) * tall * .062]);
+    a += lean * (.012 + .16 * f * f * f) + Math.sin(t * 1.25 + k * 2 - i * .28) * .042 * (.3 + f);
+    px += Math.cos(a) * tall / N; py += Math.sin(a) * tall / N;
+  }
+  const side = (p, d, r = 1) => [p[0] + Math.cos(p[2] + d * Math.PI / 2) * p[3] * r, p[1] + Math.sin(p[2] + d * Math.PI / 2) * p[3] * r];
+  const shape = (l, r) => { c.beginPath(); pts.forEach(p => c.lineTo(...side(p, -1, l))); [...pts].reverse().forEach(p => c.lineTo(...side(p, 1, r))); c.closePath(); c.fill(); };
+  c.save(); c.beginPath(); c.rect(0, 0, 1e4, base); c.clip();
+  const inner = lean > 0 ? 1 : -1;
+  c.fillStyle = '#7a2b4e'; shape(1, 1);
+  c.fillStyle = '#a8456a'; shape(inner < 0 ? 1 : -.25, inner < 0 ? -.25 : 1);
+  c.fillStyle = '#f0b9b4';
+  for (let i = 1; i < N - 1; i++) { const q = side(pts[i], inner, .62); c.beginPath(); c.ellipse(q[0], q[1], pts[i][3] * .26, pts[i][3] * .17, pts[i][2], 0, 7); c.fill(); }
+  c.restore();
+  c.strokeStyle = `rgba(190,215,255,${.55 * up})`; c.lineWidth = 2;
+  for (const q of [1, 1.6]) { c.beginPath(); c.ellipse(x, base, tall * .085 * q + Math.sin(t * 2 + k) * 3, tall * .02 * q, 0, 0, 7); c.stroke(); }
+};
+
+scene($('fx'), hero, (c, w, h, t, dt) => {
+  clock += dt;
+  /* the opening: about seven seconds, and any touch of the slider ends it */
+  if (sail < 1) sail = Math.min(1, sail + dt / 7);
+  if (!touched) { hour = .06 + .40 * ease(.12, 1, sail); dial.value = hour * 100; name(); paint(); if (sail === 1) touched = true; }
+  else { const want = dial.value / 100; if (Math.abs(want - hour) > .001) { hour += (want - hour) * (paused ? 1 : Math.min(1, dt * 6)); paint(); } }
+  const come = 1 - Math.pow(1 - sail, 3);
+  ship.style.transform = `translate(${(come - 1) * w * .20 + Math.sin(t * .31) * w * .012}px,${Math.sin(t * .95) * 7 - (1 - come) * h * .07}px) rotate(${Math.sin(t * .75) * 1.7}deg) scale(${.24 + .76 * come})`;
+  for (const r of rings) r[2] += dt;
+  draw(clock, dt);
+
+  const dark = ease(.6, .82, hour), day = 1 - ease(.52, .68, hour), B = ship.getBoundingClientRect(), O = hero.getBoundingClientRect();
+  const S = {x: B.left - O.left, y: B.top - O.top, w: B.width, h: B.height}, water = S.y + S.h * .905;
+
+  /* wake */
+  c.strokeStyle = `rgba(255,245,225,${.5 - .25 * dark})`; c.lineCap = 'round';
+  for (let i = 0; i < 7; i++) {
+    const f = (t * .22 + i / 7) % 1, len = S.w * (.10 + .10 * f);
+    c.globalAlpha = Math.sin(f * Math.PI) * (.5 + .5 * (1 - come)); c.lineWidth = 2.5 - f * 1.5;
+    const x = S.x + S.w * (.16 - f * .5), y = water + S.h * (.01 + .022 * (i % 3) + .05 * f);
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - len / 2, y + 4 * Math.sin(t * 2 + i), x - len, y); c.stroke();
+  }
+  c.globalAlpha = 1;
+
+  /* gulls */
+  if (day > 0) {
+    const lit = ease(.1, .42, hour); c.strokeStyle = `rgba(${255 - 205 * lit},${255 - 225 * lit},${255 - 200 * lit},${.9 * day})`;
+    for (const g of gulls) {
+      g.x += dt * .012 * g.s; if (g.x > 1.08) { g.x = -.08; g.y = rand(.10, .46); }
+      const s = g.s * Math.max(9, w * .010), x = g.x * w, y = g.y * h + Math.sin(t * .6 + g.p) * 9, glide = ease(-.2, .5, Math.sin(t * .5 + g.p)), f = Math.sin(t * 7 * g.s + g.p) * glide;
+      c.lineWidth = s * .17; c.beginPath(); c.moveTo(x - s, y - s * .35 * f - s * .1); c.quadraticCurveTo(x - s * .45, y - s * (.5 + .25 * f), x, y);
+      c.quadraticCurveTo(x + s * .45, y - s * (.5 + .25 * f), x + s, y - s * .35 * f - s * .1); c.stroke();
+    }
+  }
+
+  /* shooting stars */
+  if (dark > .5 && !star && t > nextStar) star = {x: rand(.3, .95) * w, y: rand(.04, .25) * h, l: 0};
+  if (star) {
+    star.l += dt / .8; const x = star.x - star.l * w * .16, y = star.y + star.l * h * .10, g = c.createLinearGradient(x, y, x + w * .07, y - h * .044);
+    g.addColorStop(0, `rgba(255,255,255,${.95 * Math.sin(Math.min(1, star.l) * Math.PI) * dark})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w * .07, y - h * .044); c.stroke();
+    if (star.l >= 1) { star = null; nextStar = t + rand(1.5, 5); }
+  }
+
+  /* the thing in the water */
+  scared = Math.max(0, scared - dt); const want = hour > .74 && touched && !scared ? 1 : 0;
+  up += (want - up) * Math.min(1, dt * (want ? .8 : 3)); if (up < .002) up = 0;
+  if (up) {
+    const T = Math.min(h * .40, S.w * .92), mid = S.x + S.w * .5;
+    tentacle(c, mid - S.w * .36, water - S.h * .06, T * .92, 1, t, 0);
+    tentacle(c, mid + S.w * .12, water - S.h * .08, T * 1.02, -1, t, 1);
+    tentacle(c, mid + S.w * .58, water - S.h * .02, T * .9, -1, t, 2);
+    if (w > 820) tentacle(c, mid + S.w * .84, water + S.h * .04, T * .55, -1, t, 3);
+  }
+
+});
+
+/* cannonballs, splashes and smoke, in front of the ship */
+scene($('front'), hero, (c, w, h, t, dt) => {
+  const dark = ease(.6, .82, hour);
+  balls = balls.filter(b => {
+    b.wait -= dt; if (b.wait > 0) return true;
+    if (!b.l) for (let i = 0; i < 9; i++) puffs.push({x: b.x, y: b.y, u: rand(-26, 26), v: rand(-26, 12), r: rand(5, 11), l: 0});
+    b.l += dt / .85; const x = b.x + (b.tx - b.x) * b.l, y = b.y + (b.ty - b.y) * b.l - Math.sin(b.l * Math.PI) * h * .13;
+    c.fillStyle = '#15101c'; c.beginPath(); c.arc(x, y, 3 + 7 * b.l, 0, 7); c.fill();
+    if (b.l < 1) return true;
+    ring(b.tx / w, 1 - b.ty / h); for (let i = 0; i < 26; i++) drops.push({x: b.tx + rand(-6, 6), y: b.ty, u: rand(-70, 70), v: rand(-330, -90), r: rand(1.5, 4.5), end: b.ty});
+    return false;
+  });
+  c.fillStyle = `rgba(${235 - 60 * dark},248,255,.9)`;
+  drops = drops.filter(d => { d.v += 620 * dt; d.x += d.u * dt; d.y += d.v * dt; c.beginPath(); c.arc(d.x, d.y, d.r, 0, 7); c.fill(); return d.y < d.end + 4; });
+  puffs = puffs.filter(p => {
+    p.l += dt / 1.7; p.x += p.u * dt; p.y += p.v * dt - 12 * dt; p.u *= 1 - dt; p.v *= 1 - dt;
+    c.fillStyle = `rgba(${250 - 90 * dark},${240 - 80 * dark},${232 - 50 * dark},${.62 * Math.max(0, 1 - p.l)})`; c.beginPath(); c.arc(p.x, p.y, p.r * (1 + p.l * 2.6), 0, 7); c.fill();
+    return p.l < 1;
+  });
+});
+
+ship.onclick = () => {
+  const B = ship.getBoundingClientRect(), O = hero.getBoundingClientRect(), x = B.left - O.left, y = B.top - O.top;
+  [.30, .46, .62].forEach((f, i) => balls.push({x: x + B.width * f, y: y + B.height * .845, tx: x + B.width * (f + rand(-.35, .25)), ty: O.height * rand(.80, .90), l: 0, wait: .001 + i * .17}));
+  if (up > .3) scared = 5;
+};
+let lastRing = 0;
+hero.onpointermove = e => {
+  const r = hero.getBoundingClientRect(), y = 1 - (e.clientY - r.top) / r.height;
+  if (paused || y > .35 || e.timeStamp - lastRing < 190) return;
+  lastRing = e.timeStamp; ring((e.clientX - r.left) / r.width, y);
+};
+dial.oninput = () => { touched = true; name(); if (paused) wakers.forEach(f => f()); };
+
+/* the swell between the sea and Low Tide */
+const crest = (y, a, n) => { let d = `M0 90V${y}`; for (let i = 0, s = 2400 / n; i < n; i++) d += `q${s / 4} ${-a} ${s / 2} 0t${s / 2} 0`; return d + 'V90z'; };
+$('w1').setAttribute('d', crest(34, 26, 8)); $('w2').setAttribute('d', crest(52, 24, 6));
+
+/* ---------- Cyrus's face, loaded when it's nearly on screen ---------- */
+const clap = $('clap'); let brainSeen = false, timers = [];
+const later = (ms, f) => timers.push(setTimeout(f, ms));
+const nap = () => { if (window.CyrusFace) window.CyrusFace.asleep = paused || !brainSeen; };
+const rouse = () => {
+  const b = window.CyrusFace; if (!b) return;
+  timers.forEach(clearTimeout); timers = [];
+  b.burst(); later(320, () => { b.burst(); b.set('listening'); clap.textContent = 'Listening'; });
+  later(2600, () => { b.set('thinking'); clap.textContent = 'Thinking'; });
+  later(5200, () => { b.set('speaking'); clap.textContent = 'Speaking'; });
+  for (let i = 0; i < 40; i++) later(5300 + i * 110, () => b.sound(rand(.1, .8)));
+  later(9900, () => { b.sound(0); b.set('idle'); clap.textContent = 'Clap twice to wake it'; });
+};
+clap.onclick = rouse;
+const near = new IntersectionObserver(e => {
+  if (!e[0].isIntersecting) return; near.disconnect();
+  const s = document.createElement('script'); s.src = 'brain.js';
+  s.onload = () => { window.CyrusFace = Brain; nap(); };
+  document.body.append(s);
+}, {rootMargin: '900px'});
+near.observe($('brain'));
+let greeted = false;
+const face = new IntersectionObserver(e => {
+  brainSeen = e[0].isIntersecting; nap();
+  if (brainSeen && e[0].intersectionRatio > .55 && !greeted && !paused) { greeted = true; setTimeout(rouse, 500); }
+}, {threshold: [0, .6]});
+face.observe($('brain')); wakers.push(nap);
 
 /* ---------- Fireflies ---------- */
-const jar = $('swarm'), pen = jar.getContext('2d'), home = jar.parentElement;
-const bugs = Array.from({length: 26}, (_, i) => ({x: Math.random(), y: Math.random(), a: Math.random() * 6.3, s: .5 + Math.random(), p: i * 1.7}));
+const home = $('fireflies');
+const bugs = Array.from({length: 30}, (_, i) => ({x: Math.random(), y: Math.random(), a: Math.random() * 6.3, s: rand(.5, 1.5), p: i * 1.7}));
 const dot = document.createElement('canvas'); dot.width = dot.height = 64;
 {
   const d = dot.getContext('2d'), g = d.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, '#fffbe0'); g.addColorStop(.12, '#ffe27a'); g.addColorStop(.3, '#ffc93a55'); g.addColorStop(1, '#ffc93a00');
   d.fillStyle = g; d.fillRect(0, 0, 64, 64);
 }
-let W = 0, HH = 0, near = false, flying = 0, mouse = null;
-const fly = now => {
-  flying = 0; pen.clearRect(0, 0, W, HH);
+let mouse = null;
+scene($('swarm'), home, (c, w, h, t, dt) => {
   for (const b of bugs) {
-    if (!still.matches) {
-      b.a += Math.sin(now / 900 + b.p) * .05;
-      if (mouse) {
-        const dx = mouse[0] - b.x * W, dy = mouse[1] - b.y * HH;
-        if (Math.hypot(dx, dy) < 260) b.a += Math.sin(Math.atan2(dy, dx) - b.a) * .06;
-      }
-      b.x = (b.x + Math.cos(b.a) * b.s / W + 1) % 1; b.y = (b.y + Math.sin(b.a) * b.s / HH + 1) % 1;
-    }
-    pen.globalAlpha = .35 + .65 * Math.max(0, Math.sin(now / 700 + b.p));
-    const r = 26 + b.s * 26; pen.drawImage(dot, b.x * W - r / 2, b.y * HH - r / 2, r, r);
+    b.a += Math.sin(t * 1.1 + b.p) * 3 * dt;
+    if (mouse) { const dx = mouse[0] - b.x * w, dy = mouse[1] - b.y * h; if (Math.hypot(dx, dy) < 260) b.a += Math.sin(Math.atan2(dy, dx) - b.a) * 3.6 * dt; }
+    b.x = (b.x + Math.cos(b.a) * b.s * 60 * dt / w + 1) % 1; b.y = (b.y + Math.sin(b.a) * b.s * 60 * dt / h + 1) % 1;
+    c.globalAlpha = .35 + .65 * Math.max(0, Math.sin(t * 1.4 + b.p));
+    const r = 26 + b.s * 26; c.drawImage(dot, b.x * w - r / 2, b.y * h - r / 2, r, r);
   }
-  if (near && !still.matches) flying = requestAnimationFrame(fly);
-};
-const room = new ResizeObserver(() => { W = jar.width = home.clientWidth; HH = jar.height = home.clientHeight; if (!flying) fly(900); });
-room.observe(home);
-const watch = new IntersectionObserver(e => { near = e[0].isIntersecting; if (near && !flying) flying = requestAnimationFrame(fly); });
-watch.observe(home);
+  c.globalAlpha = 1;
+});
 home.onpointermove = e => { const r = home.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; };
 home.onpointerleave = () => { mouse = null; };
+
+/* ---------- Tape: made-up candles printing across the background ---------- */
+const tape = []; let price = 0, wide = 0;
+const print = () => { const o = price; price += rand(-1, 1) - price * .07; return {o, c: price, hi: Math.max(o, price) + rand(.1, .6), lo: Math.min(o, price) - rand(.1, .6)}; };
+scene(document.querySelector('.tape .bg'), $('tape'), (c, w, h, t, dt) => {
+  const step = 34; wide += dt * 26;
+  while (tape.length < w / step + 3) tape.push(print());
+  while (wide > step) { wide -= step; tape.shift(); tape.push(print()); }
+  const y = v => h * .5 - v * h * .085;
+  tape.forEach((k, i) => {
+    const x = i * step - wide; c.fillStyle = k.c > k.o ? '#d68f27' : '#f4bd62';
+    c.fillRect(x + 9, y(k.hi), 2, y(k.lo) - y(k.hi)); c.fillRect(x, y(Math.max(k.o, k.c)), 20, Math.max(3, Math.abs(y(k.o) - y(k.c))));
+  });
+});
+
+/* ---------- Shoal: a shoal ---------- */
+const fish = Array.from({length: 26}, (_, i) => ({x: Math.random(), y: rand(.03, .97), s: rand(7, 17), v: rand(18, 46), p: i, d: i % 5 ? 1 : -1, c: ['#ff9478', '#3f8f93', '#e9b872', '#2f747d'][i % 4]}));
+scene(document.querySelector('.shoal .bg'), $('shoal'), (c, w, h, t, dt) => {
+  for (const f of fish) {
+    f.x += f.d * f.v * dt / w; if (f.x > 1.06) f.x = -.06; if (f.x < -.06) f.x = 1.06;
+    c.globalAlpha = .7; const wag = Math.sin(t * 7 + f.p) * .35; c.save(); c.translate(f.x * w, f.y * h + Math.sin(t * .9 + f.p) * 9); c.scale(f.d * f.s / 10, f.s / 10); c.rotate(Math.cos(t * .9 + f.p) * .12);
+    c.fillStyle = f.c; c.beginPath(); c.moveTo(12, 0); c.quadraticCurveTo(2, -8, -9, 0); c.quadraticCurveTo(2, 8, 12, 0); c.moveTo(-7, 0); c.lineTo(-16, -6 + wag * 7); c.lineTo(-13, wag * 5); c.lineTo(-16, 6 + wag * 7); c.fill();
+    c.fillStyle = '#0b3b45'; c.beginPath(); c.arc(7, -1.4, 1.1, 0, 7); c.fill(); c.restore();
+  }
+});
+
+/* ---------- Paper Pit: trade slips fluttering down ---------- */
+const slips = Array.from({length: 28}, (_, i) => ({x: Math.random(), y: Math.random(), s: rand(9, 17), v: rand(22, 52), p: i * 1.3, c: ['#f6ecdc', '#ffb45c', '#e8836d'][i % 3]}));
+scene(document.querySelector('.pit .bg'), $('paper-pit'), (c, w, h, t, dt) => {
+  for (const s of slips) {
+    s.y += s.v * dt / h; if (s.y > 1.04) { s.y = -.04; s.x = Math.random(); }
+    c.save(); c.translate(s.x * w + Math.sin(t * 1.1 + s.p) * 26, s.y * h); c.rotate(Math.sin(t * 1.1 + s.p) * .8); c.scale(1, .25 + .75 * Math.abs(Math.cos(t * 1.7 + s.p)));
+    c.globalAlpha = .5; c.fillStyle = s.c; c.fillRect(-s.s, -s.s * .6, s.s * 2, s.s * 1.2); c.fillStyle = '#4a1710'; c.fillRect(-s.s * .7, -s.s * .25, s.s * 1.1, 1.5); c.fillRect(-s.s * .7, s.s * .1, s.s * .7, 1.5); c.restore();
+  }
+});
 }

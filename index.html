@@ -24,11 +24,14 @@
     <a href="#projects">Projects</a>
     <a href="#about">About</a>
     <a href="https://github.com/crepzieee">GitHub</a>
+    <button type="button" id="pause">Pause</button>
   </nav>
   <div class="intro">
-    <h1>Armia</h1>
+    <h1 aria-label="Armia"><span aria-hidden="true" style="--i:0">A</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">m</span><span aria-hidden="true" style="--i:3">i</span><span aria-hidden="true" style="--i:4">a</span></h1>
     <p>I make games, tools and odd little worlds. Most of them open right in your browser.</p>
   </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
 
   <svg class="light" viewBox="0 0 200 330" aria-hidden="true">
     <path class="rock" d="M0 330 14 300 40 286 58 262 92 254 128 258 150 278 182 290 200 330z"/>
@@ -40,7 +43,8 @@
     <rect class="lamp" x="90" y="67" width="24" height="31"/>
   </svg>
 
-  <svg class="ship" viewBox="0 0 420 330" aria-hidden="true">
+  <button type="button" class="ship" id="ship" aria-label="Fire the ship's cannons">
+  <svg viewBox="0 0 420 330" aria-hidden="true">
     <path class="shade" d="M70 304q40-8 150-8t136 6q22 6-8 10 26 6-22 11-40 5-108 4-90 2-128-5-34-5-4-10-30-3-16-8z"/>
     <g class="rig">
       <path d="M120 262V40M212 262V14M300 262V62M352 250 410 206M120 44 212 18 300 66 404 210M120 40 52 226"/>
@@ -55,11 +59,16 @@
     <path class="port" d="M112 274h12v10h-12zM146 274h12v10h-12zM180 274h12v10h-12zM214 274h12v10h-12zM248 274h12v10h-12zM282 274h12v10h-12z"/>
     <path class="glow" d="M40 222h9v11h-9zM55 222h9v11h-9zM70 222h9v11h-9z"/>
   </svg>
+  </button>
+
+  <canvas id="front" aria-hidden="true"></canvas>
 
   <label class="clock" for="hour">
     <span id="when">Sunset</span>
     <input id="hour" type="range" min="0" max="100" value="46" aria-label="Time of day" aria-valuetext="Sunset">
+    <small>Slide to night to meet what lives down there. Tap the ship to fire back.</small>
   </label>
+  <svg class="swell" viewBox="0 0 2400 90" preserveAspectRatio="none" aria-hidden="true"><path id="w1"/><path id="w2"/></svg>
 </header>
 
 <main id="projects">
@@ -84,7 +93,9 @@
 </section>
 
 <section class="night" id="night-shift">
-  <img class="room" src="img/ns-room.jpg" width="1440" height="900" loading="lazy" alt="The keeper's round watch room at night, with a desk, telescope, radio, stove and a cat asleep on the rug">
+  <div class="room">
+  <img src="img/ns-room.jpg" width="1440" height="900" loading="lazy" alt="The keeper's round watch room at night, with a desk, telescope, radio, stove and a cat asleep on the rug">
+  <i></i></div>
   <div class="wide split">
     <div>
       <h2>Night Shift</h2>
@@ -111,7 +122,11 @@
       <p class="go"><a class="btn" href="https://github.com/crepzieee/cyrus">See Cyrus on GitHub</a></p>
       <p class="note">Runs two existing open models, Qwen and EmbeddingGemma, with no account or cost per message. Pictures show the version in progress.</p>
     </div>
-    <img class="brain" src="img/cyrus-brain.jpg" width="727" height="470" loading="lazy" alt="Cyrus speaking: a glowing blue brain made of thousands of points, ringed with arcs of light">
+    <div class="face">
+      <canvas id="brain" role="img" aria-label="Cyrus's face: a floating cluster of blue light that opens into a glowing brain"></canvas>
+      <button type="button" id="clap">Clap twice to wake it</button>
+      <p class="note">This is Cyrus's real face, running live on this page. You can drag it.</p>
+    </div>
   </div>
   <div class="wide pair">
     <img src="img/cyrus-home.jpg" width="1264" height="780" loading="lazy" alt="Cyrus's home screen with its floating cluster of blue light between two sound waves">
@@ -134,6 +149,7 @@
 </section>
 
 <section class="tape" id="tape">
+  <canvas class="bg" aria-hidden="true"></canvas>
   <div class="wide split flip">
     <div>
       <h2>Tape</h2>
@@ -148,6 +164,7 @@
 
 <div class="two">
   <section class="shoal" id="shoal">
+    <canvas class="bg" aria-hidden="true"></canvas>
     <img src="img/shoal.jpg" width="1100" height="1000" loading="lazy" alt="Shoal grading a code repository, with fish swimming behind the page">
     <h2>Shoal</h2>
     <p class="what">Is your repo easy for AI to work in?</p>
@@ -155,6 +172,7 @@
     <p class="go"><a class="btn" href="https://crepzieee.github.io/light-house/">Grade a repo</a> <a href="https://github.com/crepzieee/light-house">See the code</a></p>
   </section>
   <section class="pit" id="paper-pit">
+    <canvas class="bg" aria-hidden="true"></canvas>
     <img src="img/pit.jpg" width="1440" height="900" loading="lazy" alt="The Paper Pit trading floor with five glowing traders around a price chart">
     <h2>Paper Pit</h2>
     <p class="what">Trade against history's worst mistakes</p>
