@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Figtree:wght@400;500;700&family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@500&family=Newsreader:ital,wght@0,500;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -45,20 +45,30 @@
   </svg>
 
   <button type="button" class="ship" id="ship" aria-label="Fire the ship's cannons">
-  <svg viewBox="0 0 420 330" aria-hidden="true">
-    <path class="shade" d="M70 304q40-8 150-8t136 6q22 6-8 10 26 6-22 11-40 5-108 4-90 2-128-5-34-5-4-10-30-3-16-8z"/>
-    <g class="rig">
-      <path d="M120 262V40M212 262V14M300 262V62M352 250 410 206M120 44 212 18 300 66 404 210M120 40 52 226"/>
-    </g>
-    <path class="sail" d="M84 74q36 10 72 0 12 32 0 56-36 10-72 0 12-28 0-56zM74 138q46 12 92 0 14 38 0 72-46 12-92 0 14-36 0-72z"/>
-    <path class="sail" d="M178 44q34 10 68 0 12 30 0 54-34 10-68 0 12-26 0-54zM166 106q46 12 92 0 14 36 0 58-46 12-92 0 14-28 0-58zM160 172q52 12 104 0 14 30 0 56-52 12-104 0 14-28 0-56z"/>
-    <path class="sail" d="M268 90q32 9 64 0 11 28 0 50-32 9-64 0 11-24 0-50zM260 148q40 11 80 0 13 34 0 64-40 11-80 0 13-32 0-64z"/>
-    <path class="sail" d="M344 126 398 208 346 226z"/>
-    <path class="flag" d="M212 14q14-8 26 0t24-2v16q-12 8-24 2t-26 0z"/>
-    <path class="hull" d="M30 214h52l10 28h232l44-16q-8 58-44 82H92Q48 300 30 214z"/>
-    <path class="gold" d="M37 240h50l10 12h220l42-12-3 9-36 14H92l-8-12H40z"/>
-    <path class="port" d="M112 274h12v10h-12zM146 274h12v10h-12zM180 274h12v10h-12zM214 274h12v10h-12zM248 274h12v10h-12zM282 274h12v10h-12z"/>
-    <path class="glow" d="M40 222h9v11h-9zM55 222h9v11h-9zM70 222h9v11h-9z"/>
+  <svg viewBox="0 0 640 520" aria-hidden="true">
+    <defs><linearGradient id="cloth"><stop offset="0" stop-color="#1b1030" stop-opacity=".34"/><stop offset=".35" stop-color="#1b1030" stop-opacity=".08"/><stop offset=".72" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#1b1030" stop-opacity=".12"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop offset=".2" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a0616" stop-opacity=".62"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#ffdf8c" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc45c" stop-opacity=".42"/><stop offset="1" stop-color="#ffb040" stop-opacity="0"/></radialGradient></defs>
+    <path class="shade" d="M70 474q100-10 250-9t206 9q30 7-6 12 26 7-28 12-70 6-176 5-150 1-210-7-46-6-4-11-52-4-32-11z"/>
+    <path class="line thin" d="M147.2 204.7H152.8M144.3 213.3H155.7M141.5 222H158.5M138.7 230.7H161.3M135.8 239.3H164.2M133 248H167M130.2 256.7H169.8M127.3 265.3H172.7M124.5 274H175.5M121.7 282.7H178.3M118.8 291.3H181.2M296.2 220.3H303.8M292.3 234.7H307.7M288.5 249H311.5M284.7 263.3H315.3M280.8 277.7H319.2M277 292H323M273.2 306.3H326.8M269.3 320.7H330.7M265.5 335H334.5M261.7 349.3H338.3M257.8 363.7H342.2M436.8 226.2H443.2M433.7 238.3H446.3M430.5 250.5H449.5M427.3 262.7H452.7M424.2 274.8H455.8M421 287H459M417.8 299.2H462.2M414.7 311.3H465.3M411.5 323.5H468.5M408.3 335.7H471.7M405.2 347.8H474.8"/><path class="line" d="M150 196L116 304M150 196L133 304M150 196L167 304M150 196L184 304M300 206L254 382M300 206L277 382M300 206L323 382M300 206L346 382M440 214L402 364M440 214L421 364M440 214L459 364M440 214L478 364M150 98 300 26 440 64 634 262M150 98 40 300M300 26 156 300M440 64 306 370M440 150 600 283M300 120 440 214M150 190 300 330"/>
+    <path class="spar" d="M150 304V94M300 384V20M440 366V58"/><path class="spar slim" d="M520 344 638 260M150 204 58 178M150 290 36 284"/>
+    <g class="sail"><path d="M147 206 60 181Q70 236 40 282 98 270 147 287 156 244 147 206z"/><path fill="url(#cloth)" d="M147 206 60 181Q70 236 40 282 98 270 147 287 156 244 147 206z"/><path class="seam" d="M118 198Q124 240 112 275M88 190Q98 238 76 276"/></g><g class="sail"><path d="M116 118Q150 123 184 118C200.6 141.1 210.6 164.2 194 184Q156 172.8 106 184C120.6 164.2 130.6 141.1 116 118z"/><path fill="url(#cloth)" d="M116 118Q150 123 184 118C200.6 141.1 210.6 164.2 194 184Q156 172.8 106 184C120.6 164.2 130.6 141.1 116 118z"/><path class="seam" d="M129.6 121Q142.2 151 123.6 179.4M143.2 121Q157.8 151 141.2 177.6M156.8 121Q173.4 151 158.8 177.6M170.4 121Q189 151 176.4 179.4M120.7 131.2Q158 136.2 194 131.2"/></g><g class="sail"><path d="M450 100Q512 226 630 266 566 284 512 312 508 200 450 100z"/><path fill="url(#cloth)" d="M450 100Q512 226 630 266 566 284 512 312 508 200 450 100z"/><path class="seam" d="M489 190Q520 200 547 226M508 262Q540 262 570 274"/></g><g class="sail"><path d="M452 176Q492 262 576 304 528 312 484 334 484 250 452 176z"/><path fill="url(#cloth)" d="M452 176Q492 262 576 304 528 312 484 334 484 250 452 176z"/><path class="seam" d="M480 250Q500 262 520 280"/></g><g class="sail"><path d="M386 234Q440 239 494 234C514.7 268.3 522.7 302.6 502 332Q446 315.3 378 332C396.7 302.6 404.7 268.3 386 234z"/><path fill="url(#cloth)" d="M386 234Q440 239 494 234C514.7 268.3 522.7 302.6 502 332Q446 315.3 378 332C396.7 302.6 404.7 268.3 386 234z"/><path class="seam" d="M407.6 237Q424.9 283 402.8 325.7M429.2 237Q448.1 283 427.6 323M450.8 237Q471.3 283 452.4 323M472.4 237Q494.5 283 477.2 325.7M393 253.6Q448 258.6 506.9 253.6"/></g><g class="sail"><path d="M396 150Q440 155 484 150C501.4 175.2 511.4 200.4 494 222Q446 209.8 386 222C401.4 200.4 411.4 175.2 396 150z"/><path fill="url(#cloth)" d="M396 150Q440 155 484 150C501.4 175.2 511.4 200.4 494 222Q446 209.8 386 222C401.4 200.4 411.4 175.2 396 150z"/><path class="seam" d="M413.6 153Q427 186 407.6 217.1M431.2 153Q446.6 186 429.2 215.1M448.8 153Q466.2 186 450.8 215.1M466.4 153Q485.8 186 472.4 217.1M401.1 164.4Q448 169.4 494.6 164.4"/></g><g class="sail"><path d="M410 86Q440 91 470 86C485 104.9 495 123.8 480 140Q446 130.8 400 140C413 123.8 423 104.9 410 86z"/><path fill="url(#cloth)" d="M410 86Q440 91 470 86C485 104.9 495 123.8 480 140Q446 130.8 400 140C413 123.8 423 104.9 410 86z"/><path class="seam" d="M422 89Q433 113 416 136.1M434 89Q447 113 432 134.6M446 89Q461 113 448 134.6M458 89Q475 113 464 136.1M413.9 96.8Q448 101.8 478.9 96.8"/></g><g class="sail"><path d="M230 228Q300 233 370 228C393.9 270.7 403.9 313.4 380 350Q306 329.3 220 350C241.9 313.4 251.9 270.7 230 228z"/><path fill="url(#cloth)" d="M230 228Q300 233 370 228C393.9 270.7 403.9 313.4 380 350Q306 329.3 220 350C241.9 313.4 251.9 270.7 230 228z"/><path class="seam" d="M258 231Q277.9 289 252 342.4M286 231Q307.9 289 284 339M314 231Q337.9 289 316 339M342 231Q367.9 289 348 342.4M238.7 252.4Q308 257.4 385.1 252.4"/><g class="skull" transform="translate(315.9 295.1) scale(1.15)"><path d="M-30-17l5-6 5 4 40 33 6 0-3 7-6 1-42-33-6 1zM30-17l-5-6-5 4-40 33-6 0 3 7 6 1 42-33 6 1z"/><path class="bone" d="M0-26c-15 0-21 10-20 21 0 6 3 9 7 11l1 9h24l1-9c4-2 7-5 7-11 1-11-5-21-20-21z"/><path d="M0-23C-13-23-18-14-17-5c0 5 3 7 7 9l1 8H9l1-8c4-2 7-4 7-9 1-9-4-18-17-18z"/><path class="bone" d="M-12-7a5.500 5.500 0 1 0 11 0 5.500 5.500 0 1 0-11 0M1-7a5.500 5.500 0 1 0 11 0 5.500 5.500 0 1 0-11 0M0 0l3 5h-6zM-5 7h1.800v5H-5zM-1 7H1v5h-2zM3.200 7H5v5H3.200z"/></g></g><g class="sail"><path d="M244 124Q300 129 356 124C375.7 155.5 387.7 187 368 214Q306 198.7 232 214C249.7 187 261.7 155.5 244 124z"/><path fill="url(#cloth)" d="M244 124Q300 129 356 124C375.7 155.5 387.7 187 368 214Q306 198.7 232 214C249.7 187 261.7 155.5 244 124z"/><path class="seam" d="M266.4 127Q281.5 169 259.2 208.1M288.8 127Q306.3 169 286.4 205.7M311.2 127Q331.1 169 313.6 205.7M333.6 127Q355.9 169 340.8 208.1M250.4 142Q308 147 368.2 142"/></g><g class="sail"><path d="M264 52Q300 57 336 52C352.1 73.7 366.1 95.4 350 114Q306 103.5 250 114C264.1 95.4 278.1 73.7 264 52z"/><path fill="url(#cloth)" d="M264 52Q300 57 336 52C352.1 73.7 366.1 95.4 350 114Q306 103.5 250 114C264.1 95.4 278.1 73.7 264 52z"/><path class="seam" d="M278.4 55Q289.3 83 270 109.6M292.8 55Q306.5 83 290 107.9M307.2 55Q323.7 83 310 107.9M321.6 55Q340.9 83 330 109.6M268.4 64.4Q308 69.4 345.6 64.4"/></g>
+    <path class="spar slim" d="M107 117L193 117M377 233L503 233M387 149L493 149M401 85L479 85M221 227L379 227M235 123L365 123M255 51L345 51"/>
+    <path class="nest" d="M286 200h28l-4 17h-20zM428 206h24l-4 14h-16z"/>
+    <g class="crew"><path d="M296 200v-11q4-5 8 0v11z"/><path class="skin" d="M296.500 185a3.500 3.500 0 1 0 7 0 3.500 3.500 0 1 0-7 0"/><path d="M294 183q6-7 12 0zM304 184h11v2h-11z"/></g>
+    <g class="flag jolly"><path d="M302 20q18-9 34 0t34-2v34q-18 9-34 1t-34 1z"/><path class="bone" d="M336 27c-8 0-11 5-10 10 0 3 2 4 4 5v4h12v-4c2-1 4-2 4-5 1-5-2-10-10-10zM325 47l22 6v-3l-22-6zM347 44l-22 6v3l22-6z"/><path d="M329.500 36a2.600 2.600 0 1 0 5.200 0 2.600 2.600 0 1 0-5.200 0M337.300 36a2.600 2.600 0 1 0 5.200 0 2.600 2.600 0 1 0-5.200 0"/></g>
+    <path class="flag" d="M441 58q22-9 42 1t46-3q-20 9-42 9t-46 5z"/><path class="flag" d="M151 94q18-8 34 1t38-3q-16 8-34 8t-38 5z"/>
+    <path class="gold" d="M528 341Q570 336 600 302q10-9 14 1t-8 11q-22 34-62 48l-20 4z"/><path class="line" d="M546 356 604 312M540 366 590 338"/>
+    <path class="hull" d="M54 296Q100 306 152 306L158 344 236 350 243 377Q350 390 440 374L446 350 528 342Q566 338 596 316 586 360 552 400 520 444 494 476H108Q80 440 74 386 58 340 54 296z"/>
+    <path class="band" d="M54 296Q100 306 152 306L158 344 236 350 243 377Q350 390 440 374L446 350 528 342Q560 339 584 325 572 350 556 372 420 414 243 404 130 400 74 382 58 340 54 296z"/>
+    <path class="plank" d="M84 404Q260 430 534 398M90 417Q260 441 523 414M96 430Q260 452 512 430M102 443Q260 463 501 446M108 456Q260 474 490 462"/><path fill="url(#wood)" d="M54 296Q100 306 152 306L158 344 236 350 243 377Q350 390 440 374L446 350 528 342Q566 338 596 316 586 360 552 400 520 444 494 476H108Q80 440 74 386 58 340 54 296z"/>
+    <path class="trim" d="M54 296Q100 306 152 306M158 344 236 350M243 377Q350 390 440 374M446 350 528 342Q566 338 596 316M74 383Q130 401 243 405 420 414 556 373M64 340Q104 350 158 350"/>
+    <path class="post" d="M162 344.5v-11M174 345.0v-11M186 345.5v-11M198 346.0v-11M210 346.5v-11M222 347.0v-11M234 347.5v-11M250 379.5v-11M263 379.5v-11M276 379.5v-11M289 379.5v-11M302 381.5v-11M315 381.5v-11M328 381.5v-11M341 381.5v-11M354 381.5v-11M367 381.5v-11M380 381.5v-11M393 379.5v-11M406 379.5v-11M419 379.5v-11M432 379.5v-11M450 350.0v-11M463 348.7v-11M476 347.4v-11M489 346.1v-11M502 344.8v-11M515 343.5v-11M528 342.2v-11M60 297.0v-11M73 297.9v-11M86 298.8v-11M99 299.7v-11M112 300.6v-11M125 301.5v-11M138 302.4v-11M151 303.3v-11"/><path class="rail" d="M54 286Q100 295 152 296M158 333 238 339M246 367Q350 378 440 364M446 339 530 331"/>
+    <g class="crew two"><path d="M112 298v-15q5-6 10 0v15zM352 380v-15q5-6 10 0v15zM486 345v-15q5-6 10 0v15z"/><path class="skin" d="M113 277a4 4 0 1 0 8 0 4 4 0 1 0-8 0M353 359a4 4 0 1 0 8 0 4 4 0 1 0-8 0M487 324a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/><path class="flagc" d="M110 275q7-9 14 0zM350 357q7-8 14 0z"/><path d="M484 322q7-8 14 0z"/></g><g class="wheel"><path d="M130 284a9 9 0 1 0 18 0 9 9 0 1 0-18 0M139 272v24M127 284h24M130.500 275.500l17 17M147.500 275.500l-17 17"/></g>
+    <path class="frame" d="M70 319q7-7 14 0v15h-14zM92 322q7-7 14 0v15h-14zM114 324q7-7 14 0v15h-14zM136 325q7-7 14 0v15h-14zM82 361q7-7 14 0v15h-14zM106 366q7-7 14 0v15h-14zM130 370q7-7 14 0v15h-14z"/><path class="glow" d="M70 319q7-7 14 0v15h-14zM92 322q7-7 14 0v15h-14zM114 324q7-7 14 0v15h-14zM136 325q7-7 14 0v15h-14zM82 361q7-7 14 0v15h-14zM106 366q7-7 14 0v15h-14zM130 370q7-7 14 0v15h-14z"/><path class="cross" d="M77 316v18M70 325h14M99 319v18M92 328h14M121 321v18M114 330h14M143 322v18M136 331h14M89 358v18M82 367h14M113 363v18M106 372h14M137 367v18M130 376h14"/>
+    <path class="lid" d="M174 377h18l2-9h-18zM214 381h18l2-9h-18zM254 384h18l2-9h-18zM294 385h18l2-9h-18zM334 385h18l2-9h-18zM374 383h18l2-9h-18zM414 379h18l2-9h-18zM454 373h18l2-9h-18zM492 365h18l2-9h-18z"/><path class="port" d="M175 378h16v15h-16zM215 382h16v15h-16zM255 385h16v15h-16zM295 386h16v15h-16zM335 386h16v15h-16zM375 384h16v15h-16zM415 380h16v15h-16zM455 374h16v15h-16zM493 366h16v15h-16z"/><path class="gun" d="M181 383h15v-1.500h4v9h-4V389h-15zM221 387h15v-1.500h4v9h-4V393h-15zM261 390h15v-1.500h4v9h-4V396h-15zM301 391h15v-1.500h4v9h-4V397h-15zM341 391h15v-1.500h4v9h-4V397h-15zM381 389h15v-1.500h4v9h-4V395h-15zM421 385h15v-1.500h4v9h-4V391h-15zM461 379h15v-1.500h4v9h-4V385h-15zM499 371h15v-1.500h4v9h-4V377h-15z"/>
+    <path class="anchor" d="M524 372v30M517 380h14M512 394q12 18 24 0"/>
+    <path class="post fat" d="M56 292V262"/><path class="gold" d="M47 262h18l-3 5H50zM49 240h14l-7-10z"/><path class="glow" d="M50 241h12l-2 21h-8z"/>
+    <g class="halos"><circle cx="56" cy="251" r="62" fill="url(#halo)"/><circle cx="100" cy="334" r="70" fill="url(#halo)"/><circle cx="300" cy="208" r="34" fill="url(#halo)"/><circle cx="612" cy="304" r="30" fill="url(#halo)"/></g>
+    <path class="foam" d="M96 470q10-7 22-2t26-2 28 1 30-1 30 2 32-2 32 2 32-2 32 2 32-3 32 3 34-4 26 0q20-14 40-8 14 6 6 13 12 6-12 9-30 5-70 2-34 5-80 2-46 5-90 1-50 4-96-1-44 4-86-3-26-5 0-9z"/>
   </svg>
   </button>
 
@@ -127,8 +137,9 @@
     </div>
     <div class="face">
       <canvas id="brain" role="img" aria-label="Cyrus's face: a floating cluster of blue light that opens into a glowing brain"></canvas>
-      <button type="button" id="clap">Wake it up</button>
-      <p class="note">This is Cyrus's face. You can drag it.</p>
+      <p id="say" aria-live="polite">Asleep</p>
+      <div class="claps"><button type="button" id="clap"><i></i><i></i><span>Tap twice to wake it</span></button><button type="button" id="ears" aria-pressed="false">Clap for real</button></div>
+      <p class="note" id="hint">Turn your sound on. You can also drag it.</p>
     </div>
   </div>
   <div class="wide pair">
@@ -197,6 +208,6 @@
   </div>
 </footer>
 
-<script src="page.js?v=5"></script>
+<script src="page.js?v=7"></script>
 </body>
 </html>

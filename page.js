@@ -161,12 +161,14 @@ void main(){
 const sea = $('sea'), hero = $('top'), dial = $('hour'), when = $('when'), ship = $('ship'), sun = $('sun'), moon = $('moon');
 const gl = sea.getContext('webgl', {antialias: false, powerPreference: 'low-power'});
 /* it opens in daylight and the sun goes down as the ship sails in */
+let kick = 0;
 let hour = paused ? .46 : .06, sail = paused ? 1 : 0, touched = paused, clock = 8, draw = () => {};
 
 /* the drawn ship and lighthouse take their colours from the hour */
 const tones = {
   sail: ['#fffaf0', '#ffdcb0', '#6f80ad'], hull: ['#8a3b22', '#5a2430', '#10162f'], gold: ['#f6c04d', '#f0a040', '#5a5f86'],
   iron: ['#33231f', '#2c1a2c', '#070b1a'], stripe: ['#d8432f', '#c23a35', '#4a2c4e'], rock: ['#5d6a5e', '#4a3444', '#0b1226'],
+  band: ['#1d5f94', '#2f3a74', '#17224a'], wood: ['#5b3420', '#48262a', '#141a35'], foam: ['#ffffff', '#ffe3c8', '#7f97cc'],
   lamp: ['#fff2c0', '#ffe08a', '#ffe9a0'],
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -177,12 +179,13 @@ const paint = () => {
     hero.style.setProperty('--' + k, `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * t))})`);
   }
 };
+const lit = () => hero.style.setProperty('--lit', ease(.3, .62, hour));
 const name = () => {
   const v = +dial.value;
   when.textContent = v < 18 ? 'Midday' : v < 36 ? 'Afternoon' : v < 53 ? 'Sunset' : v < 70 ? 'Nightfall' : 'Night';
   dial.setAttribute('aria-valuetext', when.textContent);
 };
-dial.value = hour * 100; paint(); name();
+dial.value = hour * 100; paint(); lit(); name();
 
 const rings = Array.from({length: 6}, () => [0, 0, 9]); let ringAt = 0;
 const ring = (x, y) => { rings[ringAt] = [x, y, 0]; ringAt = (ringAt + 1) % 6; };   // 0 to 1, from the bottom left
@@ -249,10 +252,10 @@ scene($('fx'), hero, (c, w, h, t, dt) => {
   clock += dt;
   /* the opening: about seven seconds, and any touch of the slider ends it */
   if (sail < 1) sail = Math.min(1, sail + dt / 7);
-  if (!touched) { hour = .06 + .40 * ease(.12, 1, sail); dial.value = hour * 100; name(); paint(); if (sail === 1) touched = true; }
-  else { const want = dial.value / 100; if (Math.abs(want - hour) > .001) { const go = (want - hour) * Math.min(1, dt * 2.6), top = dt * .3; hour += paused ? want - hour : Math.max(-top, Math.min(top, go)); paint(); } }
-  const come = 1 - Math.pow(1 - sail, 3);
-  ship.style.transform = `translate(${(come - 1) * w * .20 + Math.sin(t * .31) * w * .012}px,${Math.sin(t * .95) * 7 - (1 - come) * h * .07}px) rotate(${Math.sin(t * .75) * 1.7}deg) scale(${.24 + .76 * come})`;
+  if (!touched) { hour = .06 + .40 * ease(.12, 1, sail); dial.value = hour * 100; name(); paint(); lit(); if (sail === 1) touched = true; }
+  else { const want = dial.value / 100; if (Math.abs(want - hour) > .001) { const go = (want - hour) * Math.min(1, dt * 2.6), top = dt * .3; hour += paused ? want - hour : Math.max(-top, Math.min(top, go)); paint(); lit(); } }
+  const come = 1 - Math.pow(1 - sail, 3); kick = Math.max(0, kick - dt * .7);
+  ship.style.transform = `translate(${(come - 1) * w * .20 + Math.sin(t * .31) * w * .012}px,${Math.sin(t * .95) * 7 - (1 - come) * h * .07}px) rotate(${Math.sin(t * .75) * 1.7 + kick * Math.sin(kick * 9) * 3}deg) scale(${.24 + .76 * come})`;
   /* the sun and moon are real pictures over the sea, so they stay sharp at any size */
   const wide = w > h, S1 = Math.min(h * .15, w * .24), sx = (wide ? .80 : .62) * w, sy = h * (.20 + .86 * hour);
   sun.style.transform = `translate(${sx - S1 / 2}px,${sy - S1 / 2}px) scale(${S1 / 200})`;
@@ -314,6 +317,7 @@ scene($('front'), hero, (c, w, h, t, dt) => {
   const dark = ease(.6, .82, hour);
   balls = balls.filter(b => {
     b.wait -= dt; if (b.wait > 0) return true;
+    if (!b.l) { c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(b.x, b.y, 17, 0, 7); c.fill(); c.fillStyle = '#ff9a3c'; c.beginPath(); c.arc(b.x, b.y, 9, 0, 7); c.fill(); }
     if (!b.l) for (let i = 0; i < 9; i++) puffs.push({x: b.x, y: b.y, u: rand(-26, 26), v: rand(-26, 12), r: rand(5, 11), l: 0});
     b.l += dt / .85; const x = b.x + (b.tx - b.x) * b.l, y = b.y + (b.ty - b.y) * b.l - Math.sin(b.l * Math.PI) * h * .13;
     c.fillStyle = '#15101c'; c.beginPath(); c.arc(x, y, 3 + 7 * b.l, 0, 7); c.fill();
@@ -332,7 +336,8 @@ scene($('front'), hero, (c, w, h, t, dt) => {
 
 ship.onclick = () => {
   const B = ship.getBoundingClientRect(), O = hero.getBoundingClientRect(), x = B.left - O.left, y = B.top - O.top;
-  [.30, .46, .62].forEach((f, i) => balls.push({x: x + B.width * f, y: y + B.height * .845, tx: x + B.width * (f + rand(-.35, .25)), ty: O.height * rand(.80, .90), l: 0, wait: .001 + i * .17}));
+  [.30, .43, .55, .67, .79].forEach((f, i) => balls.push({x: x + B.width * f, y: y + B.height * .755, tx: x + B.width * (f + rand(-.35, .25)), ty: O.height * rand(.80, .90), l: 0, wait: .001 + i * .13}));
+  kick = 1;
   if (up > .3) scared = 5;
 };
 let lastRing = 0;
@@ -424,6 +429,12 @@ const some = (w, a, b) => Math.round(Math.min(b, Math.max(a, w / 14)));
       const k = 1 - d / R; c.strokeStyle = `rgba(79,190,255,${k * .34})`; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       if ((i * 7 + j) % 4 === 0) { const u = (t * .7 + i * .37) % 1; c.fillStyle = `rgba(190,245,255,${k})`; c.beginPath(); c.arc(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 1.9, 0, 7); c.fill(); }
     }
+    waves = waves.filter(q => {
+      q.r += (q.big ? 900 : 480) * dt; const far = Math.max(w, h) * (q.big ? .9 : .35), a = 1 - q.r / far; if (a <= 0) return false;
+      c.strokeStyle = `rgba(120,225,255,${a * (q.big ? .8 : .5)})`; c.lineWidth = q.big ? 5 * a + 1 : 2; c.beginPath(); c.arc(q.x, q.y, q.r, 0, 7); c.stroke(); c.lineWidth = 1;
+      for (const d of dots) { const x = d.x - q.x, y = d.y - q.y, m = Math.hypot(x, y) || 1; if (Math.abs(m - q.r) < 50) { d.x += x / m * 130 * a * dt * 3; d.y += y / m * 130 * a * dt * 3; } }
+      return true;
+    });
     c.fillStyle = 'rgba(110,215,255,.75)'; for (const d of dots) { c.beginPath(); c.arc(d.x, d.y, 1.8, 0, 7); c.fill(); }
   });
 }
@@ -465,19 +476,77 @@ for (const p of document.querySelectorAll('.lead, .pair img, .two img, .clip')) 
 const clap = $('clap'); let brainSeen = false, timers = [];
 const later = (ms, f) => timers.push(setTimeout(f, ms));
 const nap = () => { if (window.CyrusFace) window.CyrusFace.asleep = paused || !brainSeen; };
-const rouse = () => {
-  const b = window.CyrusFace; if (!b) return;
-  timers.forEach(clearTimeout); timers = [];
-  b.burst(); later(320, () => { b.burst(); b.set('listening'); clap.textContent = 'Listening'; });
-  later(2600, () => { b.set('thinking'); clap.textContent = 'Thinking'; });
-  later(5200, () => { b.set('speaking'); clap.textContent = 'Speaking'; });
-  for (let i = 0; i < 40; i++) later(5300 + i * 110, () => b.sound(rand(.1, .8)));
-  later(9900, () => { b.sound(0); b.set('idle'); clap.textContent = 'Clap twice to wake it'; });
+/* Two claps wake it: tap the button twice, or clap for real with the microphone on. */
+const say = $('say'), ears = $('ears'), hint = $('hint'), label = clap.querySelector('span'), room = $('cyrus');
+const lines = [
+  "Hello. I'm Cyrus, and I'm wide awake. What are we building today?",
+  'Two claps, loud and clear. Good to see you again. How can I help?',
+  'Awake again. I was having a lovely rest. What do you need?',
+];
+let audio = null, turn = 0, claps = 0, awake = false, mic = null, waves = [];
+const sound = () => { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); return audio; };
+const wave = big => { const r = room.getBoundingClientRect(), f = $('brain').getBoundingClientRect(); waves.push({x: f.left - r.left + f.width / 2, y: f.top - r.top + f.height / 2, r: 30, big}); };
+const smack = () => { /* a hand clap made from a short burst of noise */
+  const a = sound(), n = a.createBuffer(1, a.sampleRate * .12, a.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / a.sampleRate * 55);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = n; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.value = .8;
+  s.connect(f).connect(g).connect(a.destination); s.start();
 };
-clap.onclick = rouse;
+const powerUp = () => { /* power coming up */
+  const a = sound(), t = a.currentTime;
+  for (const [f, w, v] of [[55, 'sawtooth', .10], [110, 'sine', .20], [165, 'triangle', .09], [440, 'sine', .035]]) {
+    const o = a.createOscillator(), l = a.createBiquadFilter(), g = a.createGain(); o.type = w; l.type = 'lowpass';
+    o.frequency.setValueAtTime(f * .5, t); o.frequency.exponentialRampToValueAtTime(f * 2, t + 1.1); l.frequency.setValueAtTime(180, t); l.frequency.exponentialRampToValueAtTime(3200, t + 1);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .7); g.gain.exponentialRampToValueAtTime(.0001, t + 1.7); o.connect(l).connect(g).connect(a.destination); o.start(t); o.stop(t + 1.8);
+  }
+};
+const rest = () => {
+  const b = window.CyrusFace; awake = false; claps = 0; if (b) { b.sound(0); b.set('idle'); }
+  room.classList.remove('awake'); clap.dataset.n = 0; say.textContent = 'Asleep'; label.textContent = mic ? 'Listening for two claps' : 'Tap twice to wake it';
+};
+const speak = async () => {
+  const b = window.CyrusFace, i = turn++ % lines.length, a = sound(), words = lines[i].split(' ');
+  let buf = null; try { buf = await a.decodeAudioData(await (await fetch(`wake-${i + 1}.mp3`)).arrayBuffer()); } catch { /* no sound file: the words still show */ }
+  if (!awake) return;
+  const long = buf ? buf.duration : 4; b.set('speaking'); say.textContent = '';
+  words.forEach((w, k) => later(long * 920 * k / words.length, () => { const e = document.createElement('b'); e.textContent = w + ' '; say.append(e); }));
+  if (buf) {
+    const s = a.createBufferSource(), m = a.createAnalyser(), d = new Float32Array(1024); let on = true; s.buffer = buf; m.fftSize = 1024; s.connect(m).connect(a.destination); s.start(); s.onended = () => { on = false; };
+    const hear = () => { if (!on || !awake) return b.sound(0); m.getFloatTimeDomainData(d); let q = 0; for (const v of d) q += v * v; b.sound(Math.min(1, Math.sqrt(q / d.length) * 4.5)); requestAnimationFrame(hear); }; hear();
+  }
+  later(long * 1000 + 500, () => b.set('listening')); later(long * 1000 + 4500, rest);
+};
+const rouse = () => {
+  const b = window.CyrusFace; if (!b || awake) return;
+  timers.forEach(clearTimeout); timers = []; awake = true; clap.dataset.n = 2; label.textContent = 'Awake';
+  say.textContent = 'Waking up'; room.classList.add('awake'); b.burst(); wave(true); powerUp();
+  later(180, () => { b.burst(); wave(true); }); later(420, () => { b.set('listening'); wave(true); }); later(950, speak);
+};
+const heard = real => {
+  if (awake || !window.CyrusFace) return;
+  if (!real) smack();
+  if (++claps === 1) {
+    window.CyrusFace.burst(); wave(false); clap.dataset.n = 1; say.textContent = 'Once more'; timers.push(setTimeout(rest, 2200));
+  } else rouse();
+};
+clap.onclick = () => heard(false);
+const deaf = () => { if (!mic) return; mic.stream.getTracks().forEach(t => t.stop()); mic.node.disconnect(); mic = null; ears.setAttribute('aria-pressed', 'false'); ears.textContent = 'Clap for real'; hint.textContent = 'The microphone is off.'; if (!awake) rest(); };
+ears.onclick = async () => {
+  if (mic) return deaf();
+  let stream = null; ears.disabled = true;
+  try {
+    const a = sound();
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    await a.audioWorklet.addModule('clap.js?v=7');
+    const node = new AudioWorkletNode(a, 'claps', {numberOfOutputs: 0}); a.createMediaStreamSource(stream).connect(node);
+    node.port.onmessage = ({data}) => { if (awake) return; if (data.what === 'one') { claps = 0; timers.forEach(clearTimeout); heard(true); } else if (data.what === 'two') { claps = 1; heard(true); } };
+    mic = {stream, node}; ears.setAttribute('aria-pressed', 'true'); ears.textContent = 'Stop listening'; label.textContent = 'Listening for two claps'; hint.textContent = 'It only listens for claps. Nothing is recorded or sent.';
+  } catch { if (stream) stream.getTracks().forEach(t => t.stop()); hint.textContent = "I couldn't use the microphone, so tap the button twice instead."; }
+  ears.disabled = false;
+};
 const near = new IntersectionObserver(e => {
   if (!e[0].isIntersecting) return; near.disconnect();
-  const s = document.createElement('script'); s.src = 'brain.js?v=5';
+  const s = document.createElement('script'); s.src = 'brain.js?v=7';
   s.onload = () => { window.CyrusFace = Brain; nap(); };
   document.body.append(s);
 }, {rootMargin: '900px'});
@@ -485,7 +554,8 @@ near.observe($('brain'));
 let greeted = false;
 const face = new IntersectionObserver(e => {
   brainSeen = e[0].isIntersecting; nap();
-  if (brainSeen && e[0].intersectionRatio > .55 && !greeted && !paused) { greeted = true; setTimeout(rouse, 500); }
+  if (!brainSeen) deaf();
+  if (brainSeen && e[0].intersectionRatio > .55 && !greeted && !paused) { greeted = true; setTimeout(() => { if (window.CyrusFace && !awake) { window.CyrusFace.burst(); wave(false); } }, 500); }
 }, {threshold: [0, .6]});
 face.observe($('brain')); wakers.push(nap);
 
