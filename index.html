@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Figtree:wght@400;500;700&family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@500&family=Newsreader:ital,wght@0,500;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -75,6 +75,7 @@
 <main id="projects">
 
 <section class="tide" id="low-tide">
+  <canvas class="bg" id="tide-live" aria-hidden="true"></canvas>
   <div class="film">
     <video muted loop playsinline preload="metadata" poster="img/low-tide-film.jpg" src="img/low-tide-film.mp4" aria-label="A pirate galleon under full sail as the day turns to sunset, filmed inside Low Tide"></video>
     <div class="wide"><h2>Low Tide</h2><p class="what">A first-person, open-world pirate game</p></div>
@@ -97,6 +98,7 @@
 </section>
 
 <section class="night" id="night-shift">
+  <canvas class="bg" id="night-live" aria-hidden="true"></canvas>
   <div class="room">
   <img src="img/ns-room.jpg" width="1440" height="900" loading="lazy" alt="The keeper's round watch room at night, with a desk, telescope, radio, stove and a cat asleep on the rug">
   <i></i></div>
@@ -113,6 +115,7 @@
 </section>
 
 <section class="cyrus" id="cyrus">
+  <canvas class="bg" id="cyrus-live" aria-hidden="true"></canvas>
   <div class="wide split flip">
     <div>
       <h2>Cyrus</h2>
@@ -183,6 +186,7 @@
 </main>
 
 <footer id="about">
+  <canvas class="bg" id="end-live" aria-hidden="true"></canvas>
   <div class="wide split">
     <h2>I design it, direct it and keep pushing until it feels right.</h2>
     <div>
@@ -193,6 +197,6 @@
   </div>
 </footer>
 
-<script src="page.js?v=4"></script>
+<script src="page.js?v=5"></script>
 </body>
 </html>

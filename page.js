@@ -347,6 +347,98 @@ dial.oninput = () => { touched = true; name(); if (paused) wakers.forEach(f => f
 const crest = (y, a, n) => { let d = `M0 90V${y}`; for (let i = 0, s = 2400 / n; i < n; i++) d += `q${s / 4} ${-a} ${s / 2} 0t${s / 2} 0`; return d + 'V90z'; };
 $('w1').setAttribute('d', crest(34, 26, 8)); $('w2').setAttribute('d', crest(52, 24, 6));
 
+/* ---------- Live backdrops: each one notices the pointer ---------- */
+const pen = {x: -9999, y: -9999};
+addEventListener('pointermove', e => { pen.x = e.clientX; pen.y = e.clientY; }, {passive: true});
+const point = el => { const r = el.getBoundingClientRect(); return [pen.x - r.left, pen.y - r.top]; };
+const some = (w, a, b) => Math.round(Math.min(b, Math.max(a, w / 14)));
+
+{ /* under Low Tide: light shafts, bubbles, a shoal that scatters, and something large going past */
+  const el = $('tide-live'), box = el.parentElement, bubbles = [], fish = [];
+  const beast = (c, x, y, s, t, col) => {
+    c.fillStyle = col; c.beginPath();
+    for (let i = 0; i <= 40; i++) { const u = i / 40, k = Math.sin(Math.PI * Math.pow(u, .55)) * s * .11 * (1 - u * .35) + s * .004; c.lineTo(x - u * s, y + Math.sin(t * 1.3 - u * 5) * s * .045 * (.25 + u) - k); }
+    for (let i = 40; i >= 0; i--) { const u = i / 40, k = Math.sin(Math.PI * Math.pow(u, .55)) * s * .10 * (1 - u * .35) + s * .004; c.lineTo(x - u * s, y + Math.sin(t * 1.3 - u * 5) * s * .045 * (.25 + u) + k); }
+    c.fill();
+    const f = Math.sin(t * 1.1) * .35, ty = y + Math.sin(t * 1.3 - 5) * s * .056;
+    c.beginPath(); c.moveTo(x - s * .97, ty); c.quadraticCurveTo(x - s * 1.08, ty - s * .05, x - s * 1.14, ty - s * .12); c.quadraticCurveTo(x - s * 1.08, ty, x - s * 1.14, ty + s * .12); c.quadraticCurveTo(x - s * 1.06, ty + s * .04, x - s * .97, ty); c.fill();
+    c.beginPath(); c.moveTo(x - s * .26, y + s * .05); c.quadraticCurveTo(x - s * .34, y + s * (.2 + f * .1), x - s * .48, y + s * (.24 + f * .16)); c.quadraticCurveTo(x - s * .42, y + s * .1, x - s * .38, y + s * .05); c.fill();
+  };
+  scene(el, box, (c, w, h, t, dt) => {
+    const top = Math.min(h * .4, w * .5), [mx, my] = point(el);
+    while (bubbles.length < some(w, 26, 80)) bubbles.push({x: rand(0, w), y: rand(top, h), r: rand(1.5, 7), v: rand(18, 60), p: rand(0, 6)});
+    while (fish.length < some(w, 14, 46)) fish.push({x: rand(0, w), y: rand(top, h), v: rand(28, 70), s: rand(7, 15), p: rand(0, 6), dy: 0});
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 7; i++) {
+      const x = w * (i + .5) / 7 + Math.sin(t * .22 + i * 2) * w * .07, a = .05 + .045 * Math.sin(t * .6 + i * 1.7), g = c.createLinearGradient(0, top * .8, 0, h * .85);
+      g.addColorStop(0, 'rgba(120,235,240,0)'); g.addColorStop(.25, `rgba(120,235,240,${a})`); g.addColorStop(1, 'rgba(90,150,255,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(x, top * .8); c.lineTo(x + w * .05, top * .8); c.lineTo(x - w * .10, h * .85); c.lineTo(x - w * .24, h * .85); c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+    const S = Math.min(w * .6, 760), trip = (t * 46 + w * .45) % (w + S * 2.6);
+    beast(c, trip, top + (h - top) * .32 + Math.sin(t * .3) * 26, S, t, 'rgba(4,20,48,.34)');
+    for (const f of fish) {
+      const dx = f.x - mx, dy = f.y - my, d = Math.hypot(dx, dy), fear = d < 150 ? (150 - d) / 150 : 0;
+      f.dy += (Math.sign(dy) * fear * 170 - f.dy) * Math.min(1, dt * 5); f.y += (f.dy + Math.sin(t + f.p) * 7) * dt; f.x -= f.v * (1 + fear * 5) * dt;
+      if (f.x < -30) { f.x = w + 30; f.y = rand(top, h); }
+      const q = f.s, k = Math.sin(t * (7 + fear * 14) + f.p) * q * .3; c.fillStyle = 'rgba(160,240,235,.42)';
+      c.beginPath(); c.moveTo(f.x - q, f.y); c.quadraticCurveTo(f.x, f.y - q * .6, f.x + q, f.y); c.lineTo(f.x + q * 1.6, f.y - q * .4 + k); c.lineTo(f.x + q * 1.6, f.y + q * .4 + k); c.lineTo(f.x + q, f.y); c.quadraticCurveTo(f.x, f.y + q * .6, f.x - q, f.y); c.fill();
+    }
+    c.lineWidth = 1.3;
+    for (const b of bubbles) {
+      b.y -= b.v * dt; if (b.y < top) { b.y = h; b.x = rand(0, w); }
+      const x = b.x + Math.sin(t * 1.6 + b.p) * 9; c.strokeStyle = 'rgba(200,250,255,.42)'; c.beginPath(); c.arc(x, b.y, b.r, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(x - b.r * .3, b.y - b.r * .35, b.r * .2, 0, 7); c.fill();
+    }
+  });
+}
+
+{ /* Night Shift: a clear sky and shooting stars */
+  const el = $('night-live'), stars = []; let shot = null, wait = 1;
+  scene(el, el.parentElement, (c, w, h, t, dt) => {
+    while (stars.length < some(w, 60, 130)) stars.push([Math.random(), Math.random(), rand(.6, 1.9), rand(0, 6), rand(.6, 2.4)]);
+    c.fillStyle = '#dfe9ff';
+    for (const [x, y, r, p, v] of stars) { c.globalAlpha = .3 + .5 * Math.pow(.5 + .5 * Math.sin(t * v + p), 2); c.beginPath(); c.arc(((x + t * .0015) % 1) * w, y * h, r, 0, 7); c.fill(); }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
+    if ((wait -= dt) < 0) { wait = rand(1.4, 4); shot = {x: rand(.1, .9) * w, y: rand(.25, .7) * h, a: 1, d: Math.random() < .5 ? -1 : 1}; }
+    if (shot) {
+      shot.x += shot.d * 620 * dt; shot.y += 250 * dt; shot.a -= dt * 1.1;
+      if (shot.a <= 0) shot = null; else { const s = c.createLinearGradient(shot.x, shot.y, shot.x - shot.d * 170, shot.y - 68); s.addColorStop(0, `rgba(255,255,255,${shot.a})`); s.addColorStop(1, 'rgba(140,170,255,0)'); c.strokeStyle = s; c.lineWidth = 2.2; c.beginPath(); c.moveTo(shot.x, shot.y); c.lineTo(shot.x - shot.d * 170, shot.y - 68); c.stroke(); }
+    }
+    c.globalCompositeOperation = 'source-over';
+  });
+}
+
+{ /* Cyrus: thoughts running along a loose net that leans towards the pointer */
+  const el = $('cyrus-live'), dots = [];
+  scene(el, el.parentElement, (c, w, h, t, dt) => {
+    const [mx, my] = point(el), R = 150;
+    while (dots.length < some(w, 30, 84)) dots.push({x: rand(0, w), y: rand(0, h), u: rand(-16, 16), v: rand(-16, 16)});
+    for (const d of dots) {
+      const m = Math.hypot(mx - d.x, my - d.y), k = m < 240 && m > 40 ? 26 / m : 0;
+      d.x = (d.x + (d.u + (mx - d.x) * k) * dt + w) % w; d.y = (d.y + (d.v + (my - d.y) * k) * dt + h) % h;
+    }
+    c.lineWidth = 1;
+    for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
+      const a = dots[i], b = dots[j], d = Math.hypot(a.x - b.x, a.y - b.y); if (d > R) continue;
+      const k = 1 - d / R; c.strokeStyle = `rgba(79,190,255,${k * .34})`; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      if ((i * 7 + j) % 4 === 0) { const u = (t * .7 + i * .37) % 1; c.fillStyle = `rgba(190,245,255,${k})`; c.beginPath(); c.arc(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 1.9, 0, 7); c.fill(); }
+    }
+    c.fillStyle = 'rgba(110,215,255,.75)'; for (const d of dots) { c.beginPath(); c.arc(d.x, d.y, 1.8, 0, 7); c.fill(); }
+  });
+}
+
+{ /* the end: sparks going up */
+  const el = $('end-live'), sparks = [];
+  scene(el, el.parentElement, (c, w, h, t, dt) => {
+    while (sparks.length < some(w, 26, 70)) sparks.push({x: rand(0, w), y: rand(0, h), r: rand(1.2, 4), v: rand(16, 60), p: rand(0, 6)});
+    for (const s of sparks) {
+      s.y -= s.v * dt; if (s.y < -5) { s.y = h + 5; s.x = rand(0, w); }
+      c.fillStyle = `rgba(255,243,205,${.25 + .45 * Math.pow(.5 + .5 * Math.sin(t * 2 + s.p), 2)})`; c.beginPath(); c.arc(s.x + Math.sin(t * .9 + s.p) * 16, s.y, s.r, 0, 7); c.fill();
+    }
+  });
+}
+
 /* ---------- Footage from the games: plays only while it can be seen ---------- */
 for (const v of document.querySelectorAll('video')) {
   let seen = false;
@@ -385,7 +477,7 @@ const rouse = () => {
 clap.onclick = rouse;
 const near = new IntersectionObserver(e => {
   if (!e[0].isIntersecting) return; near.disconnect();
-  const s = document.createElement('script'); s.src = 'brain.js?v=4';
+  const s = document.createElement('script'); s.src = 'brain.js?v=5';
   s.onload = () => { window.CyrusFace = Brain; nap(); };
   document.body.append(s);
 }, {rootMargin: '900px'});
