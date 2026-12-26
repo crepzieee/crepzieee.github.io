@@ -14,12 +14,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Figtree:wght@400;500;700&family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@500&family=Newsreader:ital,wght@0,500;1,500&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
 <header class="hero" id="top">
   <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="sky" aria-hidden="true"><i id="sun"></i><img id="moon" src="img/moon.webp" width="320" height="320" alt=""></div>
   <nav aria-label="Main">
     <a href="#projects">Projects</a>
     <a href="#about">About</a>
@@ -74,15 +75,18 @@
 <main id="projects">
 
 <section class="tide" id="low-tide">
-  <div class="wide split">
+  <div class="film">
+    <video muted loop playsinline preload="metadata" poster="img/low-tide-film.jpg" src="img/low-tide-film.mp4" aria-label="A pirate galleon under full sail as the day turns to sunset, filmed inside Low Tide"></video>
+    <div class="wide"><h2>Low Tide</h2><p class="what">A first-person, open-world pirate game</p></div>
+  </div>
+  <div class="wide pitch">
     <div>
-      <h2>Low Tide</h2>
-      <p class="what">A first-person, open-world pirate game</p>
       <p>Sail between 35 islands, rob ships, break into a navy fort, and try to get home with treasure that something else wants back. There are dinosaurs, a wizard with a crooked tower, and stretches of sea you should stay out of.</p>
+    </div>
+    <div>
       <p class="go"><a class="btn" href="https://claude.ai/artifact/8VTv3NaFXX3YD4Ko3rrYVn">Play Low Tide</a> <a href="https://github.com/crepzieee/low-tide">See the code</a></p>
       <p class="note">Best with a keyboard and mouse. The Windows version adds online co-op for up to four.</p>
     </div>
-    <img class="lead" src="img/lt-galleon.jpg" width="960" height="600" alt="A blue and gold galleon under full sail on a rolling blue sea">
   </div>
   <div class="reel" id="reel" tabindex="0" role="region" aria-label="Low Tide screenshots"></div>
   <div class="wide reelnav">
@@ -104,11 +108,7 @@
       <p>There are no image or audio files in it. Every texture and sound is made in code.</p>
       <p class="go"><a class="btn" href="https://crepzieee.github.io/night-shift/">Play Night Shift</a> <a href="https://github.com/crepzieee/night-shift">See the code</a></p>
     </div>
-    <div class="trio">
-      <img src="img/ns-kraken.jpg" width="554" height="713" loading="lazy" alt="Kraken tentacles rising around a small raft">
-      <img src="img/ns-phantom-ship.jpg" width="554" height="713" loading="lazy" alt="A glowing green phantom ship at night">
-      <img src="img/ns-lantern-queen.jpg" width="554" height="713" loading="lazy" alt="An anglerfish with a glowing lure in deep water">
-    </div>
+    <video class="clip" muted loop playsinline preload="metadata" poster="img/ns-kraken.jpg" src="img/ns-kraken.mp4" aria-label="Kraken tentacles closing around a sailboat beside the lighthouse, filmed inside Night Shift"></video>
   </div>
 </section>
 
@@ -116,16 +116,16 @@
   <div class="wide split flip">
     <div>
       <h2>Cyrus</h2>
-      <p class="what">A private AI that lives on my own laptop</p>
-      <p>Clap twice and it wakes up. It answers from your documents, shows the passage behind each fact, and underlines anything it can't back up. The brain is not just decoration: the bright white cells are the passages it really found.</p>
-      <p>It also has a holographic workshop. Say what to build, pull it apart, measure it and export it for 3D printing.</p>
+      <p class="what">My own AI assistant</p>
+      <p>Cyrus is an AI you can talk to or type to. It answers questions, helps with work and studying, and designs things in 3D.</p>
+      <p>It runs entirely on my laptop, so chats stay private and it costs nothing to use.</p>
       <p class="go"><a class="btn" href="https://github.com/crepzieee/cyrus">See Cyrus on GitHub</a></p>
-      <p class="note">Runs two existing open models, Qwen and EmbeddingGemma, with no account or cost per message. Pictures show the version in progress.</p>
+      <p class="note">Powered by Qwen, an open AI model.</p>
     </div>
     <div class="face">
       <canvas id="brain" role="img" aria-label="Cyrus's face: a floating cluster of blue light that opens into a glowing brain"></canvas>
-      <button type="button" id="clap">Clap twice to wake it</button>
-      <p class="note">This is Cyrus's real face, running live on this page. You can drag it.</p>
+      <button type="button" id="clap">Wake it up</button>
+      <p class="note">This is Cyrus's face. You can drag it.</p>
     </div>
   </div>
   <div class="wide pair">
@@ -193,6 +193,6 @@
   </div>
 </footer>
 
-<script src="page.js"></script>
+<script src="page.js?v=4"></script>
 </body>
 </html>

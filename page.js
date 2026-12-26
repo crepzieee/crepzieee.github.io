@@ -33,17 +33,16 @@ const ease = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); ret
 
 /* ---------- Low Tide screenshots ---------- */
 const shots = [
-  ['sea-dusk', 'Gold water when the sun is low'],
+  ['night', 'Under the moon, with the lanterns lit'],
+  ['tyrant', 'Grandmother, a very old tyrant'],
+  ['air', "The Queen's Ransom, three masts and a skull"],
   ['tide-queen', 'The Tide Queen in her lagoon'],
   ['outfits', 'Eight of the seventeen outfits'],
-  ['maw', 'A spell that opens a hole in the world'],
-  ['tyrant', 'Grandmother, a very old tyrant'],
-  ['leviathan', 'Sea monster bones on the home beach'],
-  ['kraken-eye', 'The Kraken comes up to look at you'],
-  ['wizard', 'Old Fathom sells spells'],
-  ['sea-king', 'Swimming with the blood of the Sea King'],
+  ['stern', 'Windows down both quarters'],
+  ['ironhorn', 'Old Ironhorn, mid charge'],
+  ['sunset', 'The sun going down behind her'],
   ['king', 'The stone king in the home bay'],
-  ['wheel', 'At the wheel'],
+  ['longneck', 'Longnecks in the valley'],
 ];
 const reel = $('reel');
 reel.innerHTML = shots.map(([f, t]) =>
@@ -78,7 +77,7 @@ float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<5;i++){ v += a*noise(p); 
 vec3 three(vec3 day, vec3 dusk, vec3 night){
   return hour < .5 ? mix(day, dusk, smoothstep(.08, .46, hour)) : mix(dusk, night, smoothstep(.52, .88, hour));
 }
-vec2 sunAt(){ return vec2(size.x > size.y ? .795 : .62, H + .43 - .86*hour); }
+vec2 sunAt(){ return vec2(size.x > size.y ? .80 : .62, H + .43 - .86*hour); }
 vec3 sky(vec2 p, float wide){
   float y = clamp((p.y - H)/(1. - H), 0., 1.);
   vec3 low  = three(vec3(.70,.90,.96), vec3(1.,.60,.30), vec3(.10,.17,.38));
@@ -94,21 +93,17 @@ vec3 sky(vec2 p, float wide){
 void main(){
   vec2 p = gl_FragCoord.xy/size; float wide = size.x/size.y;
   float dark = smoothstep(.55, .85, hour);
-  vec2 sun = sunAt(), moon = vec2(size.x > size.y ? .795 : .34, mix(.3, size.x > size.y ? .80 : .66, smoothstep(.55, 1., hour)));
+  vec2 sun = sunAt(), moon = vec2(size.x > size.y ? .80 : .74, mix(.3, size.x > size.y ? .80 : .68, smoothstep(.55, 1., hour)));
   vec3 c;
   if(p.y > H){
     c = sky(p, wide);
-    float r = length((p - sun)*vec2(wide, 1.));
-    c = mix(c, three(vec3(1.,.99,.93), vec3(1.,.86,.55), vec3(1.,.5,.3)), 1. - smoothstep(.062, .065, r));
     if(dark > 0.){
       vec2 g = p*size/ (size.y/210.), id = floor(g);
       float h = hash(id);
       float s = step(.982, h)*smoothstep(.45, .05, length(fract(g) - .5));
       c += dark*s*(.55 + .45*sin(time*2. + h*900.))*smoothstep(H, H + .3, p.y);
       vec2 md = (p - moon)*vec2(wide, 1.); float m = length(md);
-      float disc = 1. - smoothstep(.044, .047, m);
       c += dark*vec3(.45,.55,.8)*.5*exp(-m*8.);
-      c = mix(c, vec3(.96,.95,.86) - .16*fbm(md*34. + 3.), disc*dark);
     }
     float k = 1./(p.y - H + .16);
     vec2 q = vec2((p.x - .5)*wide*k*1.1 + time*.012, k*2.1);
@@ -163,7 +158,7 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const sea = $('sea'), hero = $('top'), dial = $('hour'), when = $('when'), ship = $('ship');
+const sea = $('sea'), hero = $('top'), dial = $('hour'), when = $('when'), ship = $('ship'), sun = $('sun'), moon = $('moon');
 const gl = sea.getContext('webgl', {antialias: false, powerPreference: 'low-power'});
 /* it opens in daylight and the sun goes down as the ship sails in */
 let hour = paused ? .46 : .06, sail = paused ? 1 : 0, touched = paused, clock = 8, draw = () => {};
@@ -205,7 +200,7 @@ if (gl) {
     const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     const U = {}; for (const n of ['size', 'time', 'hour', 'turn', 'lamp', 'rip']) U[n] = gl.getUniformLocation(prog, n);
     const lampEl = document.querySelector('.lamp');
-    let scale = Math.min(devicePixelRatio || 1, 1.25), slow = 0;
+    let scale = Math.min(devicePixelRatio || 1, 2), slow = 0;
     const fit = () => {
       const box = hero.getBoundingClientRect(), l = lampEl.getBoundingClientRect();
       sea.width = Math.round(box.width * scale); sea.height = Math.round(box.height * scale);
@@ -215,8 +210,8 @@ if (gl) {
     };
     draw = (t, dt) => {
       /* step the resolution down on slower graphics chips */
-      if (dt >= .034) slow++; else if (slow) slow--;
-      if (slow > 40 && scale > .5) { scale *= .75; slow = 0; fit(); }
+      if (dt >= .045) slow++; else if (slow) slow--;
+      if (slow > 40 && scale > .8) { scale = Math.max(.8, scale * .75); slow = 0; fit(); }
       gl.uniform1f(U.time, t * 1.5); gl.uniform1f(U.turn, t * .75); gl.uniform1f(U.hour, hour);
       gl.uniform3fv(U.rip, rings.flat());
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -255,9 +250,16 @@ scene($('fx'), hero, (c, w, h, t, dt) => {
   /* the opening: about seven seconds, and any touch of the slider ends it */
   if (sail < 1) sail = Math.min(1, sail + dt / 7);
   if (!touched) { hour = .06 + .40 * ease(.12, 1, sail); dial.value = hour * 100; name(); paint(); if (sail === 1) touched = true; }
-  else { const want = dial.value / 100; if (Math.abs(want - hour) > .001) { hour += (want - hour) * (paused ? 1 : Math.min(1, dt * 6)); paint(); } }
+  else { const want = dial.value / 100; if (Math.abs(want - hour) > .001) { const go = (want - hour) * Math.min(1, dt * 2.6), top = dt * .3; hour += paused ? want - hour : Math.max(-top, Math.min(top, go)); paint(); } }
   const come = 1 - Math.pow(1 - sail, 3);
   ship.style.transform = `translate(${(come - 1) * w * .20 + Math.sin(t * .31) * w * .012}px,${Math.sin(t * .95) * 7 - (1 - come) * h * .07}px) rotate(${Math.sin(t * .75) * 1.7}deg) scale(${.24 + .76 * come})`;
+  /* the sun and moon are real pictures over the sea, so they stay sharp at any size */
+  const wide = w > h, S1 = Math.min(h * .15, w * .24), sx = (wide ? .80 : .62) * w, sy = h * (.20 + .86 * hour);
+  sun.style.transform = `translate(${sx - S1 / 2}px,${sy - S1 / 2}px) scale(${S1 / 200})`;
+  sun.style.setProperty('--warm', ease(.12, .46, hour));
+  const M = Math.min(h * .17, w * .27), my = h * (1 - (.3 + ((wide ? .80 : .68) - .3) * ease(.55, 1, hour)));
+  moon.style.transform = `translate(${(wide ? .80 : .74) * w - M / 2}px,${my - M / 2}px) scale(${M / 320})`;
+  moon.style.opacity = ease(.56, .76, hour);
   for (const r of rings) r[2] += dt;
   draw(clock, dt);
 
@@ -345,6 +347,28 @@ dial.oninput = () => { touched = true; name(); if (paused) wakers.forEach(f => f
 const crest = (y, a, n) => { let d = `M0 90V${y}`; for (let i = 0, s = 2400 / n; i < n; i++) d += `q${s / 4} ${-a} ${s / 2} 0t${s / 2} 0`; return d + 'V90z'; };
 $('w1').setAttribute('d', crest(34, 26, 8)); $('w2').setAttribute('d', crest(52, 24, 6));
 
+/* ---------- Footage from the games: plays only while it can be seen ---------- */
+for (const v of document.querySelectorAll('video')) {
+  let seen = false;
+  const play = () => { if (seen && !paused) v.play().catch(() => {}); else v.pause(); };
+  const watch = new IntersectionObserver(e => { seen = e[0].isIntersecting; play(); }, {rootMargin: '120px'});
+  watch.observe(v); wakers.push(play);
+}
+
+/* words and pictures settle into place as they scroll in */
+const rise = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.remove('soon'); rise.unobserve(e.target); } }, {rootMargin: '0px 0px -8% 0px'});
+if (!paused) for (const p of document.querySelectorAll('.split > *, .pitch > *, .pair > *, .reel, .two section > :not(canvas)')) { p.classList.add('rise', 'soon'); rise.observe(p); }
+
+/* pictures lean towards the pointer */
+for (const p of document.querySelectorAll('.lead, .pair img, .two img, .clip')) {
+  p.onpointermove = e => {
+    if (paused || e.pointerType === 'touch') return;
+    const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    p.style.rotate = `${-y} ${x} 0 ${Math.hypot(x, y) * 16}deg`; p.style.scale = 1.03;
+  };
+  p.onpointerleave = () => { p.style.rotate = p.style.scale = ''; };
+}
+
 /* ---------- Cyrus's face, loaded when it's nearly on screen ---------- */
 const clap = $('clap'); let brainSeen = false, timers = [];
 const later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -361,7 +385,7 @@ const rouse = () => {
 clap.onclick = rouse;
 const near = new IntersectionObserver(e => {
   if (!e[0].isIntersecting) return; near.disconnect();
-  const s = document.createElement('script'); s.src = 'brain.js';
+  const s = document.createElement('script'); s.src = 'brain.js?v=4';
   s.onload = () => { window.CyrusFace = Brain; nap(); };
   document.body.append(s);
 }, {rootMargin: '900px'});
